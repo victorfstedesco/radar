@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────
+#  Radar de Preços — configuração
+#  Edite este arquivo (pelo site do GitHub mesmo, no lápis ✏️)
+#  e o robô usa as mudanças na próxima execução.
+# ─────────────────────────────────────────────────────────────
+
+produtos:
+  - id: rx-9060-xt-16gb            # identificador (sem espaços nem acentos)
+    nome: RX 9060 XT 16GB          # nome que aparece no app
+    busca: rx 9060 xt 16gb         # o que o robô digita na busca de cada loja
+
+    # O título do anúncio precisa ter TODOS estes termos.
+    # Espaços e hífens são flexíveis: "9060 XT" também pega "9060XT" e "9060-XT".
+    precisa_ter:
+      - 9060 XT
+      - 16GB
+
+    # Se o título tiver QUALQUER um destes termos, o anúncio é descartado.
+    nao_pode_ter:
+      - PC Gamer
+      - Computador
+      - Notebook
+      - Kit
+      - Ryzen
+      - Core i5
+      - Core i7
+      - DDR4
+      - DDR5
+      - SSD
+      - Gabinete
+      - Usado
+      - Seminovo
+      - Recondicionado
+
+    # Anúncios fora desta faixa são ignorados (protege contra acessórios e PCs).
+    preco_minimo: 1500
+    preco_maximo: 8000
+
+    # Opcional: avisar sempre que o menor preço ficar abaixo deste valor.
+    # Apague a linha (ou deixe 0) para não usar.
+    preco_alvo: 0
+
+# Lojas que o robô consulta. Para tirar uma loja, apague a linha.
+lojas:
+  - kabum
+  - pichau
+  - terabyte
+  - amazon
+
+# Na Kabum, aceitar anúncios de vendedores parceiros (marketplace)?
+# false = só produtos vendidos e entregues pela própria Kabum.
+aceitar_marketplace: false
+
+# Quantos dias de histórico guardar.
+dias_de_historico: 90

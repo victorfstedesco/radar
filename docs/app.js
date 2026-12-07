@@ -1,0 +1,517 @@
+// ───────────────────────── utilidades ─────────────────────────
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const brl = (n, cents = true) =>
+  n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 }).replace(/ /g, ' ');
+const brlShort = (n) => brl(Math.round(n), false);
+const num = (n) => Math.round(n).toLocaleString('pt-BR');
+const pct = (x) => `${(x * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
+const hhmm = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const ddmm = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const icon = (id, cls = 'i') => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
+const storeLogo = (id, name = '') => `<img class="logo-store" src="icons/lojas/${esc(id)}.png" alt="${esc(name)}" loading="lazy" onerror="this.style.visibility='hidden'">`;
+
+async function getJSON(url) {
+  const res = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+}
+
+function dayLabel(t) {
+  const d = new Date(t), today = new Date();
+  const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((start(today) - start(d)) / 864e5);
+  if (diff === 0) return 'Hoje';
+  if (diff === 1) return 'Ontem';
+  const wd = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+  return `${wd[0].toUpperCase()}${wd.slice(1)}, ${ddmm(t)}`;
+}
+
+/** Próxima execução do robô (09h e 19h, horário de Brasília). */
+function nextRun() {
+  const now = new Date();
+  const brt = new Date(now.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+  const h = brt.getHours() + brt.getMinutes() / 60;
+  return h < 9 ? '09:00' : h < 19 ? '19:00' : '09:00';
+}
+
+/** Encurta o título do anúncio: "Placa de Vídeo Asus Radeon RX 9060 XT Dual, 16GB…" → "ASUS Dual". */
+function shortTitle(o, productName) {
+  let t = (o.title || '').split(',')[0];
+  t = t.replace(/placa\s+de\s+v[ií]deo/gi, '').replace(/\b(radeon|geforce|nvidia|amd)\b/gi, '');
+  for (const tok of [o.brand, ...productName.split(/\s+/)]) if (tok) t = t.replace(new RegExp(`\\b${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi'), '');
+  t = t.replace(/\s{2,}/g, ' ').trim();
+  return `${o.brand || ''} ${t}`.trim() || o.title;
+}
+
+// ───────────────────────── estado ─────────────────────────
+const state = { latest: null, history: {}, productId: null, days: 30, feedAll: false, offersAll: false };
+const LS = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado */ } },
+};
+state.productId = LS.get('radar.product', null);
+state.days = LS.get('radar.days', 30);
+
+const product = () => state.latest?.products.find((p) => p.id === state.productId) ?? state.latest?.products[0];
+const series = (p) => (state.history[p.id] ?? []).slice().sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+const storeName = (id) => state.latest?.stores?.[id]?.name ?? (id ? id[0].toUpperCase() + id.slice(1) : '');
+
+// Alvo: salvo neste aparelho. O service worker também lê, para marcar os avisos com 🎯.
+function targets() { return LS.get('radar.targets', {}); }
+function targetFor(p) { const t = targets()[p.id]; return t === undefined ? Number(p.target) || 0 : Number(t) || 0; }
+async function saveTarget(p, value) {
+  const all = { ...targets(), [p.id]: value };
+  LS.set('radar.targets', all);
+  try { const c = await caches.open('radar-prefs'); await c.put('./prefs/targets.json', new Response(JSON.stringify(all), { headers: { 'Content-Type': 'application/json' } })); } catch { /* sem Cache API */ }
+}
+
+// ───────────────────────── carga ─────────────────────────
+async function loadData() {
+  try {
+    const [latest, history] = await Promise.all([getJSON('data/latest.json'), getJSON('data/history.json').catch(() => ({}))]);
+    state.latest = latest; state.history = history;
+    if (!latest.products.some((p) => p.id === state.productId)) state.productId = latest.products[0]?.id ?? null;
+    render();
+  } catch (err) {
+    console.error(err);
+    $('#hero').innerHTML = `<div class="empty">Ainda não há dados. O robô precisa rodar pelo menos uma vez.</div>`;
+    $('#p-name').textContent = 'Radar de Preços';
+  }
+}
+
+function render() {
+  const p = product();
+  if (!p) { $('#hero').innerHTML = `<div class="empty">Nenhum produto cadastrado no config.yml.</div>`; return; }
+  renderSide(p); renderTop(p); renderHero(p); renderChart(p); renderOffers(p); renderFeed(p); renderTargetLabel(p);
+}
+
+// ───────────────────────── sidebar e topo ─────────────────────────
+function renderSide(p) {
+  $('#products-nav').innerHTML = state.latest.products.map((x) => `
+    <li><button class="side-item" type="button" data-id="${esc(x.id)}" aria-current="${x.id === p.id}">
+      <span class="l"><span class="dot ${x.best ? 'good' : ''}"></span><span>${esc(x.name)}</span></span>
+      <span class="mono t3" style="font-size:12px">${x.best ? num(x.best.price) : '—'}</span>
+    </button></li>`).join('');
+
+  const stores = Object.entries(state.latest.stores ?? {});
+  $('#stores-side').innerHTML = stores.map(([id, s]) => `
+    <div class="store-row" title="${s.ok ? `${s.found} anúncios lidos, ${s.kept} da placa` : esc(s.error)}">
+      <span class="l">${storeLogo(id, s.name)}<span>${esc(s.name)}</span></span>
+      <span class="mono ${s.ok ? 't3' : 'warn'}" style="font-size:12px">${s.ok ? s.kept : 'falhou'}</span>
+    </div>`).join('');
+  $('#stores-mobile').innerHTML = stores.map(([id, s]) =>
+    `<span class="chip">${storeLogo(id, s.name)}${esc(s.name)} <span class="mono ${s.ok ? 't3' : 'warn'}">${s.ok ? s.kept : 'falhou'}</span></span>`).join('');
+}
+
+function renderTop(p) {
+  const t = state.latest.updatedAt;
+  const hours = (Date.now() - Date.parse(t)) / 36e5;
+  const el = $('#updated');
+  el.classList.toggle('old', hours > 14);
+  el.lastElementChild.textContent = hours > 14
+    ? `Dados de ${dayLabel(t).toLowerCase()} às ${hhmm(t)}`
+    : `Atualizado ${dayLabel(t) === 'Hoje' ? 'às' : `${dayLabel(t).toLowerCase()} às`} ${hhmm(t)}`;
+  el.title = new Date(t).toLocaleString('pt-BR');
+
+  const recent = (state.latest.alerts ?? []).some((a) => Date.now() - Date.parse(a.t) < 864e5);
+  $('#bell-badge').hidden = !recent;
+
+  $('#crumb-name').textContent = p.name;
+  $('#p-name').textContent = p.name;
+  $('#p-stock').innerHTML = p.best
+    ? `<span class="chip good"><span class="dot"></span>Em estoque</span>`
+    : `<span class="chip muted"><span class="dot"></span>Sem estoque</span>`;
+  document.title = p.best ? `${brlShort(p.best.price)} · ${p.name} — Radar` : `${p.name} — Radar`;
+}
+
+// ───────────────────────── hero ─────────────────────────
+function renderHero(p) {
+  const s = series(p).filter((x) => x.min != null);
+  const min90 = s.reduce((a, x) => (!a || x.min < a.min ? x : a), null);
+  const prev = s.length >= 2 ? s[s.length - 2] : null;
+  const target = targetFor(p);
+  const b = p.best;
+
+  if (!b) {
+    $('#hero').innerHTML = `
+      <div>
+        <div class="lbl">Menor preço agora</div>
+        <div class="price"><span class="big">—</span></div>
+        <div class="where t2">Nenhuma loja da lista tem essa placa agora.</div>
+        <div class="verdict muted">${icon('bell')}Você recebe um aviso quando ela voltar ao estoque</div>
+      </div>
+      ${contextHTML(p, null, prev, min90, target)}`;
+    return;
+  }
+
+  const ties = p.offers.filter((o) => o !== b && Math.abs(o.price - b.price) < 0.5);
+  const [int, cents] = brl(b.price).split(',');
+  const above = min90 ? (b.price - min90.min) / min90.min : 0;
+  let v;
+  if (target > 0 && b.price <= target) v = ['pink', 'target', `Abaixo do seu alvo de ${brlShort(target)}`];
+  else if (s.length < 3) v = ['muted', 'equal', 'Primeiras leituras — o veredito melhora com mais histórico'];
+  else if (above <= 0.005) v = ['good', 'check', 'Menor preço dos últimos 90 dias'];
+  else if (above <= 0.06) v = ['good', 'check', `Bom momento — só ${pct(above)} acima do mínimo de 90 dias`];
+  else v = ['warn', 'alert', `${pct(above)} acima do mínimo de 90 dias (${brlShort(min90.min)})`];
+
+  $('#hero').innerHTML = `
+    <div>
+      <div class="lbl">Menor preço agora</div>
+      <div class="price"><span class="big">${int}</span><span class="cents">,${cents}</span></div>
+      <div class="where">${storeLogo(b.store, b.storeName)}<span>${esc(shortTitle(b, p.name))} na ${esc(b.storeName)}</span>
+        ${ties.length ? `<small>· empatado com ${ties.length} ${ties.length === 1 ? 'oferta' : 'ofertas'}</small>` : ''}
+        ${b.stale ? `<small class="warn">· preço anterior</small>` : ''}</div>
+      <div class="verdict ${v[0]}">${icon(v[1])}${v[2]}</div>
+      <div class="actions">
+        <a class="btn primary" href="${esc(b.url)}" target="_blank" rel="noopener">Ver oferta na ${esc(b.storeName)} ${icon('arrow')}</a>
+        <button class="btn ghost" type="button" id="hero-more">${ties.length ? 'Comparar empates' : 'Outras ofertas'}</button>
+      </div>
+    </div>
+    ${contextHTML(p, b, prev, min90, target)}`;
+  $('#hero-more').onclick = () => { state.offersAll = true; renderOffers(p); $('#offers').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const set = $('#ctx-set-target'); if (set) set.onclick = openTarget;
+}
+
+function contextHTML(p, b, prev, min90, target) {
+  let delta = `<div class="v t3">—</div>`;
+  if (b && prev) {
+    const d = b.price - prev.min;
+    delta = Math.abs(d) < 0.5 ? `<div class="v t2">sem mudança</div>` : `<div class="v ${d < 0 ? 'good' : 'bad'}">${d < 0 ? '−' : '+'}${brlShort(Math.abs(d))}</div>`;
+  }
+  let tgt;
+  if (!target) tgt = `<div class="k">Alvo</div><div class="v"><button class="link" id="ctx-set-target" type="button" style="font-size:15px">Definir alvo ${icon('chev')}</button></div>`;
+  else if (b && b.price <= target) tgt = `<div class="k">Alvo ${brlShort(target)}</div><div class="v pink">atingido</div><div class="bar"><i style="width:100%"></i></div>`;
+  else tgt = `<div class="k">Falta para o alvo</div><div class="v">${b ? brlShort(b.price - target) : '—'}</div><div class="bar"><i style="width:${b ? Math.min(100, (target / b.price) * 100).toFixed(0) : 0}%"></i></div>`;
+  return `<div class="context">
+    <div><div class="k">Desde a última busca</div>${delta}</div>
+    <div><div class="k">Mínimo em 90 dias</div><div class="v">${min90 ? brlShort(min90.min) : '—'}</div></div>
+    <div>${tgt}</div>
+  </div>`;
+}
+
+// ───────────────────────── gráfico ─────────────────────────
+// A linha muda de cor pela altura do preço: verde (mais barato) → amarelo → vermelho (mais caro).
+const STOPS = [[0x34, 0xd3, 0x99], [0xfa, 0xcc, 0x15], [0xf2, 0x55, 0x5a]];
+function colorAt(t) {
+  t = Math.min(1, Math.max(0, t));
+  const [a, b, u] = t < 0.5 ? [STOPS[0], STOPS[1], t * 2] : [STOPS[1], STOPS[2], (t - 0.5) * 2];
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(',')})`;
+}
+
+function renderChart(p) {
+  const el = $('#chart');
+  const from = Date.now() - state.days * 864e5;
+  const all = series(p).filter((x) => Date.parse(x.t) >= from);
+  const pts = all.filter((x) => x.min != null).map((x) => ({ t: Date.parse(x.t), v: x.min }));
+  if (pts.length < 2) {
+    el.innerHTML = `<div class="empty">${pts.length ? `1ª leitura: <b class="mono" style="color:var(--text)">${brl(pts[0].v)}</b> em ${ddmm(pts[0].t)}.<br>` : ''}O gráfico aparece a partir da 2ª busca.</div>`;
+    return;
+  }
+  const W = el.clientWidth || 640, H = 240, padL = 56, padR = 8, padT = 16, padB = 32;
+  const t0 = Date.parse(all[0].t), t1 = Date.parse(all.at(-1).t);
+  const vmin = Math.min(...pts.map((x) => x.v)), vmax = Math.max(...pts.map((x) => x.v));
+  const target = targetFor(p);
+  let lo = vmin, hi = vmax;
+  if (target > 0 && target >= vmin * 0.85) lo = Math.min(lo, target);
+  const span = Math.max(hi - lo, hi * 0.04);
+  lo = Math.floor((lo - span * 0.18) / 100) * 100; hi = Math.ceil((hi + span * 0.12) / 100) * 100;
+  const x = (t) => padL + ((t - t0) / Math.max(t1 - t0, 1)) * (W - padL - padR);
+  const y = (v) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+  const tOf = (v) => (vmax === vmin ? 0 : (v - vmin) / (vmax - vmin));
+
+  // linha contínua com estoque; trechos sem estoque viram tracejado
+  let d = '', gaps = '', prev = null, area = '';
+  for (const s of all) {
+    if (s.min == null) { if (prev) prev.broken = true; continue; }
+    const X = x(Date.parse(s.t)).toFixed(1), Y = y(s.min).toFixed(1);
+    if (!prev) d += `M${X},${Y}`;
+    else if (prev.broken) { gaps += `M${prev.X},${prev.Y}L${X},${Y}`; d += `M${X},${Y}`; }
+    else d += `L${X},${Y}`;
+    prev = { X, Y };
+  }
+  const first = pts[0], last = pts.at(-1);
+  area = `M${x(first.t)},${y(first.v)}` + pts.slice(1).map((q) => `L${x(q.t).toFixed(1)},${y(q.v).toFixed(1)}`).join('') + `L${x(last.t)},${H - padB}L${x(first.t)},${H - padB}Z`;
+  const minPt = pts.reduce((a, q) => (q.v < a.v ? q : a), pts[0]);
+  const ticks = [lo, (lo + hi) / 2, hi];
+  const kfmt = (v) => `R$ ${(v / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k`;
+  const xt = [0, 1 / 3, 2 / 3, 1].map((f) => t0 + (t1 - t0) * f);
+  const gy1 = y(vmax), gy2 = vmax === vmin ? y(vmax) + 1 : y(vmin);
+
+  el.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Menor preço em ${state.days} dias: de ${brl(first.v)} para ${brl(last.v)}">
+      <defs>
+        <linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="0" y1="${gy1}" x2="0" y2="${gy2}">
+          <stop offset="0" stop-color="#F2555A"/><stop offset=".5" stop-color="#FACC15"/><stop offset="1" stop-color="#34D399"/>
+        </linearGradient>
+        <linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      </defs>
+      ${ticks.map((v) => `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="0" y="${y(v) + 4}">${kfmt(v)}</text>`).join('')}
+      ${xt.map((t, i) => `<text class="axis" x="${x(t)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === 3 ? 'end' : 'middle'}">${i === 3 ? 'hoje' : ddmm(t)}</text>`).join('')}
+      ${target > 0 && target >= lo && target <= hi ? `<line class="target-line" x1="${padL}" x2="${W - padR}" y1="${y(target)}" y2="${y(target)}"/><text class="target-lbl" x="${padL + 8}" y="${y(target) - 8}">alvo ${brlShort(target)}</text>` : ''}
+      <path d="${area}" fill="url(#pa)"/>
+      <path d="${gaps}" fill="none" stroke="#7A7E88" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <path d="${d}" fill="none" stroke="url(#pg)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${minPt !== last ? `<circle cx="${x(minPt.t)}" cy="${y(minPt.v)}" r="4" fill="#34D399" stroke="#111215" stroke-width="2"/>` : ''}
+      <line class="cross" id="cross" x1="${x(last.t)}" x2="${x(last.t)}" y1="${y(last.v)}" y2="${H - padB}"/>
+      <circle id="mk" cx="${x(last.t)}" cy="${y(last.v)}" r="5" fill="${colorAt(tOf(last.v))}" stroke="#111215" stroke-width="2.5"/>
+    </svg>
+    ${minPt !== last ? `<span class="tag min" id="tag-min">mín ${brlShort(minPt.v)} · ${ddmm(minPt.t)}</span>` : ''}
+    <div class="tip" id="tip"><small></small><b></b></div>`;
+
+  const svg = el.querySelector('svg'), tip = $('#tip'), cross = $('#cross'), mk = $('#mk');
+  const scale = () => svg.getBoundingClientRect().width / W;
+  // posiciona etiquetas fora da linha: a de hoje fica embaixo-à-esquerda (ou em cima, se o ponto estiver baixo)
+  const place = (q, isNow) => {
+    const k = scale(), px = x(q.t) * k, py = y(q.v) * k;
+    tip.querySelector('small').textContent = isNow ? `hoje · ${hhmm(q.t)}` : `${ddmm(q.t)} · ${hhmm(q.t)}`;
+    tip.querySelector('b').textContent = brl(q.v);
+    const tw = tip.offsetWidth, th = tip.offsetHeight, below = py + 14 + th < (H - padB) * k;
+    tip.style.left = `${Math.max(0, Math.min(px - tw - 12, svg.clientWidth - tw))}px`;
+    tip.style.top = `${below ? py + 14 : py - th - 14}px`;
+    cross.setAttribute('x1', x(q.t)); cross.setAttribute('x2', x(q.t)); cross.setAttribute('y1', y(q.v));
+    mk.setAttribute('cx', x(q.t)); mk.setAttribute('cy', y(q.v)); mk.setAttribute('fill', colorAt(tOf(q.v)));
+  };
+  const tm = $('#tag-min');
+  if (tm) { const k = scale(); tm.style.left = `${Math.max(0, x(minPt.t) * k - tm.offsetWidth / 2)}px`; tm.style.top = `${y(minPt.v) * k + 12}px`; }
+  place(last, true);
+  const move = (cx) => {
+    const r = svg.getBoundingClientRect(), px = ((cx - r.left) / r.width) * W;
+    const q = pts.reduce((a, c) => (Math.abs(x(c.t) - px) < Math.abs(x(a.t) - px) ? c : a), pts[0]);
+    place(q, q === last);
+  };
+  svg.addEventListener('pointermove', (e) => move(e.clientX));
+  svg.addEventListener('pointerdown', (e) => move(e.clientX));
+  svg.addEventListener('pointerleave', () => place(last, true));
+}
+
+// ───────────────────────── ofertas ─────────────────────────
+function renderOffers(p) {
+  const list = p.offers ?? [];
+  const best = list[0];
+  $('#offers-count').textContent = list.length ? `${list.length} em ${new Set(list.map((o) => o.store)).size} ${new Set(list.map((o) => o.store)).size === 1 ? 'loja' : 'lojas'}` : '';
+  const shown = state.offersAll ? list : list.slice(0, 4);
+  $('#offers').innerHTML = shown.length ? shown.map((o, i) => {
+    const d = best ? (o.price - best.price) / best.price : 0;
+    const tag = i === 0 ? `<span class="tag good">melhor preço</span>` : Math.abs(o.price - best.price) < 0.5 ? `<span class="tag t2">empate</span>` : `<span class="tag orange">+${pct(d)}</span>`;
+    return `<li><a class="offer" href="${esc(o.url)}" target="_blank" rel="noopener" title="${esc(o.title)}">
+      ${storeLogo(o.store, o.storeName)}
+      <span class="m"><b>${esc(shortTitle(o, p.name))}</b><small>${esc(o.storeName)}${o.stale ? ' · <span class="warn">preço anterior</span>' : ''}</small></span>
+      ${tag}<span class="p">${brl(o.price)}</span>${icon('arrow', 'i go')}</a></li>`;
+  }).join('') : `<li class="empty">Nenhuma oferta agora.</li>`;
+  const more = $('#offers-more');
+  more.hidden = list.length <= 4;
+  more.firstChild.textContent = state.offersAll ? 'Mostrar menos ' : 'Ver todas ';
+  more.onclick = () => { state.offersAll = !state.offersAll; renderOffers(p); };
+}
+
+// ───────────────────────── registros de preço ─────────────────────────
+function renderFeed(p) {
+  const s = series(p);
+  const alerts = state.latest.alerts ?? [];
+  const events = [];
+  // falhas da última busca aparecem no topo
+  for (const [id, st] of Object.entries(state.latest.stores ?? {})) {
+    if (!st.ok) events.push({ t: state.latest.updatedAt, kind: 'line', node: 'warn', ic: 'alert', html: `${storeLogo(id, st.name)}<span>${esc(st.name)} falhou na busca</span>` });
+  }
+  for (let i = s.length - 1; i >= 0; i--) {
+    const q = s[i], prev = s[i - 1];
+    const who = q.brand ? `${esc(q.brand)}${q.count ? ` · ${q.count} ofertas` : ''}` : '';
+    if (alerts.some((a) => a.t === q.t)) events.push({ t: q.t, kind: 'line', node: 'warn', ic: 'bell', html: `<span>Aviso enviado ao celular</span><span class="mono">${hhmm(q.t)}</span>` });
+    if (q.min == null) { events.push({ t: q.t, kind: 'line', node: '', ic: 'off', html: `<span>Sem estoque em nenhuma loja</span><span class="mono">${hhmm(q.t)}</span>` }); continue; }
+    let delta, node, ic;
+    if (!prev) [delta, node, ic] = ['<span class="t3">1ª leitura</span>', '', 'equal'];
+    else if (prev.min == null) [delta, node, ic] = ['<span class="cyan">reposição</span>', 'cyan', 'box'];
+    else {
+      const d = q.min - prev.min;
+      if (Math.abs(d) < 0.5) { events.push({ t: q.t, kind: 'line', node: '', ic: 'equal', html: `<span>Sem mudança às</span><span class="mono" style="color:var(--text)">${hhmm(q.t)}</span>` }); continue; }
+      [delta, node, ic] = d < 0 ? [`<span class="good">−${brlShort(-d)}</span>`, 'good', 'down'] : [`<span class="bad">+${brlShort(d)}</span>`, 'bad', 'up'];
+    }
+    events.push({ t: q.t, kind: 'card', node, ic, html: `
+      <div class="stack"><div class="pc">
+        <div class="h"><span class="l">${q.store ? storeLogo(q.store, storeName(q.store)) : ''}${esc(storeName(q.store))} <span class="mono t3">${hhmm(q.t)}</span></span><span class="mono">${delta}</span></div>
+        <div class="v">${brl(q.min)}</div>
+        ${who ? `<small>${who}</small>` : ''}
+      </div></div>` });
+  }
+  const limit = state.feedAll ? events.length : 10;
+  let html = '', lastDay = '';
+  events.slice(0, limit).forEach((e, i) => {
+    const day = dayLabel(e.t);
+    if (day !== lastDay) { html += `<li class="${i === 0 ? 'first' : ''}"><span class="day">${day}</span></li>`; lastDay = day; }
+    html += `<li><span class="node ${e.node} ${e.kind === 'card' ? 'card-node' : ''}">${icon(e.ic)}</span><div class="body-c">${e.kind === 'card' ? e.html : `<div class="line">${e.html}</div>`}</div></li>`;
+  });
+  $('#feed').innerHTML = html || `<li><span class="day">Nenhum registro ainda.</span></li>`;
+  const more = $('#feed-more');
+  more.parentElement.hidden = events.length <= 10;
+  more.textContent = state.feedAll ? 'Mostrar menos' : 'Ver histórico completo';
+  more.onclick = () => { state.feedAll = !state.feedAll; renderFeed(p); };
+}
+
+// ───────────────────────── alvo (editável no lugar) ─────────────────────────
+function renderTargetLabel(p) {
+  const t = targetFor(p);
+  $('#target-label').textContent = t ? `Alvo ${brlShort(t)}` : 'Definir alvo';
+}
+
+function parseMoney(s) {
+  const clean = String(s).replace(/[^\d,]/g, '').replace(',', '.');
+  const n = Number(clean);
+  return Number.isFinite(n) ? Math.round(n) : NaN;
+}
+
+function openTarget() {
+  const p = product(); if (!p) return;
+  const box = $('#target'), input = $('#target-input'), pop = $('#target-pop');
+  const cur = targetFor(p);
+  const s = series(p).filter((x) => x.min != null);
+  const min90 = s.length ? Math.min(...s.map((x) => x.min)) : null;
+  const base = p.best?.price;
+  const sugg = [];
+  if (min90) sugg.push(['Menor preço em 90 dias', Math.round(min90)]);
+  if (base) sugg.push(['5% abaixo do atual', Math.floor((base * 0.95) / 10) * 10], ['10% abaixo do atual', Math.floor((base * 0.9) / 10) * 10]);
+  pop.innerHTML = `<p>Você recebe um aviso 🎯 quando o menor preço ficar abaixo do alvo.</p>
+    ${sugg.map(([l, v]) => `<button type="button" data-v="${v}"><span>${l}</span><span class="mono">${brlShort(v)}</span></button>`).join('')}
+    ${cur ? `<hr><button type="button" data-v="0"><span>Remover alvo</span></button>` : ''}`;
+  box.classList.add('editing');
+  input.value = cur ? num(cur) : '';
+  requestAnimationFrame(() => { input.focus(); input.select(); });
+}
+function closeTarget() { $('#target').classList.remove('editing'); }
+async function commitTarget(v) {
+  const p = product(); if (!p || Number.isNaN(v)) return;
+  await saveTarget(p, Math.max(0, v));
+  closeTarget(); renderTargetLabel(p); renderHero(p); renderChart(p);
+}
+
+$('#target-btn').onclick = openTarget;
+$('#target-cancel').onclick = closeTarget;
+$('#target-form').onsubmit = (e) => { e.preventDefault(); commitTarget(parseMoney($('#target-input').value)); };
+$('#target-input').addEventListener('input', (e) => { const n = parseMoney(e.target.value); if (!Number.isNaN(n) && e.target.value) e.target.value = num(n); });
+$('#target-pop').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) commitTarget(Number(b.dataset.v)); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#target').classList.contains('editing')) closeTarget(); });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#target')) closeTarget(); });
+
+// ───────────────────────── interações gerais ─────────────────────────
+$('#products-nav').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  state.productId = b.dataset.id; state.offersAll = false; state.feedAll = false;
+  LS.set('radar.product', state.productId); render();
+});
+$('#period').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-days]'); if (!b) return;
+  state.days = Number(b.dataset.days); LS.set('radar.days', state.days);
+  for (const x of $('#period').children) x.setAttribute('aria-pressed', String(x === b));
+  const p = product(); if (p) renderChart(p);
+});
+for (const x of $('#period').children) x.setAttribute('aria-pressed', String(Number(x.dataset.days) === state.days));
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { const p = product(); if (p) renderChart(p); }, 150); });
+
+// ───────────────────────── modal: avisos e notificações ─────────────────────────
+const dlg = $('#dlg');
+$('#dlg-close').onclick = () => dlg.close();
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+$('#bell-btn').onclick = () => {
+  const alerts = state.latest?.alerts ?? [];
+  $('#dlg-title').textContent = 'Últimos avisos';
+  $('#dlg-body').innerHTML = alerts.length
+    ? `<div class="alerts-list">${alerts.slice(0, 15).map((a) => `<div><b>${esc(a.title)}</b>${esc(a.body)}<br><small>${dayLabel(a.t)} · ${hhmm(a.t)}</small></div>`).join('')}</div>`
+    : `<p style="margin:0">Nenhum aviso ainda. Você será avisado quando o menor preço baixar ou a placa voltar ao estoque.</p>`;
+  dlg.showModal();
+};
+$('#device-btn').onclick = () => { $('#dlg-title').textContent = 'Avisos no celular'; renderNotify(); dlg.showModal(); };
+
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window;
+
+function b64ToUint8(b64) {
+  const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+function secretsUrl() {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const repo = location.pathname.split('/').filter(Boolean)[0];
+  return m && repo ? `https://github.com/${m[1]}/${repo}/settings/secrets/actions` : null;
+}
+
+async function getSub() {
+  if (!pushSupported) return null;
+  const reg = await navigator.serviceWorker.ready;
+  return reg.pushManager.getSubscription();
+}
+
+async function updateDevice() {
+  const sub = await getSub().catch(() => null);
+  const [t, s, dot] = !pushSupported
+    ? ['Avisos indisponíveis', isIOS && !isStandalone ? 'Instale o app na tela inicial' : 'Navegador sem suporte', '']
+    : sub ? ['Avisos ativos', `Próxima busca às ${nextRun()}`, 'good']
+      : Notification.permission === 'denied' ? ['Avisos bloqueados', 'Libere nas configurações', 'warn'] : ['Ativar avisos', 'Quedas de preço no celular', ''];
+  $('#device-title').textContent = t; $('#device-sub').textContent = s; $('#device-dot').className = `dot ${dot}`;
+}
+
+async function renderNotify(fresh = false) {
+  const body = $('#dlg-body');
+  if (!pushSupported) {
+    body.innerHTML = isIOS && !isStandalone
+      ? `<p style="margin:0">No iPhone, os avisos só funcionam com o app instalado:</p><ol class="steps"><li>Toque em <b>Compartilhar</b> no Safari</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Abra o <b>Radar</b> pela tela inicial e volte aqui</li></ol>`
+      : `<p style="margin:0">Este navegador não suporta notificações. No Android use o Chrome; no iPhone, o Safari (iOS 16.4 ou mais novo).</p>`;
+    return;
+  }
+  const sub = await getSub();
+  if (!sub) {
+    if (Notification.permission === 'denied') { body.innerHTML = `<p style="margin:0">As notificações foram bloqueadas. Libere nas configurações do navegador para este site e recarregue.</p>`; return; }
+    body.innerHTML = `<p style="margin:0">Receba um aviso quando o menor preço baixar, a placa voltar ao estoque ou ficar abaixo do seu alvo.</p>
+      ${isIOS && !isStandalone ? `<div class="notice">No iPhone, instale primeiro: Compartilhar → Adicionar à Tela de Início, e abra pelo ícone.</div>` : ''}
+      <button class="btn primary" id="btn-sub" type="button">Ativar avisos neste celular</button>`;
+    $('#btn-sub').onclick = async (e) => {
+      try {
+        e.currentTarget.disabled = true;
+        if ((await Notification.requestPermission()) !== 'granted') throw new Error('Permissão negada.');
+        const { vapidPublicKey } = await getJSON('push.json');
+        const reg = await navigator.serviceWorker.ready;
+        await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(vapidPublicKey) });
+        await updateDevice(); renderNotify(true);
+      } catch (err) {
+        e.currentTarget.disabled = false;
+        body.insertAdjacentHTML('beforeend', `<div class="notice">Não deu certo: ${esc(err.message)}</div>`);
+      }
+    };
+    return;
+  }
+  const code = JSON.stringify(sub.toJSON());
+  const url = secretsUrl();
+  body.innerHTML = `
+    <div class="status"><span class="dot good"></span>Este celular está pronto para receber avisos</div>
+    <details ${fresh ? 'open' : ''}>
+      <summary style="cursor:pointer;color:var(--text)">Conectar ao robô (só uma vez)</summary>
+      <ol class="steps" style="margin-top:12px">
+        <li>Copie o código abaixo</li>
+        <li>Abra ${url ? `<a href="${url}" target="_blank" rel="noopener">os segredos do repositório</a>` : 'Settings → Secrets and variables → Actions no repositório'}</li>
+        <li>Clique em <b>New repository secret</b>, nome <code>PUSH_SUBSCRIPTIONS</code>, cole e salve</li>
+      </ol>
+      <textarea class="code" id="sub-code" readonly style="margin-top:12px">${esc(code)}</textarea>
+    </details>
+    <div class="row2">
+      <button class="btn ghost" id="btn-copy" type="button">Copiar código</button>
+      <button class="btn ghost" id="btn-test" type="button">Testar aviso</button>
+    </div>`;
+  $('#btn-copy').onclick = async (e) => {
+    try { await navigator.clipboard.writeText(code); } catch { $('#sub-code').select(); document.execCommand('copy'); }
+    e.currentTarget.textContent = 'Copiado ✓';
+  };
+  $('#btn-test').onclick = async () => {
+    const reg = await navigator.serviceWorker.ready;
+    reg.showNotification('Radar de Preços', { body: 'Os avisos estão funcionando neste celular.', icon: 'icons/app/icon-192.png', badge: 'icons/app/badge-96.png' });
+  };
+}
+
+// ───────────────────────── início ─────────────────────────
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+loadData();
+updateDevice().catch(() => {});
+// garante que o service worker enxergue o alvo salvo antes desta versão
+caches?.open('radar-prefs').then((c) => c.put('./prefs/targets.json', new Response(JSON.stringify(targets())))).catch(() => {});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(); });

@@ -1,0 +1,20 @@
+{
+  "name": "radar-de-precos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Robô que acompanha preços de placas de vídeo em lojas confiáveis e avisa no celular.",
+  "scripts": {
+    "scrape": "node src/run.mjs",
+    "test": "node --test test/",
+    "serve": "npx --yes http-server docs -p 8080 -c-1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "^1.49.1",
+    "web-push": "^3.6.7",
+    "yaml": "^2.6.1"
+  }
+}

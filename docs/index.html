@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Radar de Preços</title>
+  <meta name="description" content="Menores preços de placas de vídeo em lojas confiáveis.">
+  <meta name="theme-color" content="#0A0B0D">
+  <meta name="color-scheme" content="dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="icons/favicon/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="icons/app/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Radar">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* superfícies */
+      --bg: #0A0B0D; --surface: #111215; --surface-2: #17181C; --surface-3: #1E2025; --border: #23252B;
+      /* texto (todos com contraste ≥ 4.5:1 sobre --bg) */
+      --text: #EDEEF0; --text-2: #A0A3AB; --text-3: #7A7E88;
+      /* marca: neutro (botão claro, texto escuro) */
+      --primary: #EDEEF0; --on-primary: #0A0B0D;
+      /* cores com significado fixo */
+      --good: #3DD68C; --good-soft: #0F2A1D;   /* queda, bom momento */
+      --bad: #FF6B5B; --bad-soft: #2E1512;     /* alta */
+      --warn: #F5A524; --warn-soft: #2D2210;   /* falha, preço anterior */
+      --pink: #F472B6; --pink-soft: #2E1424;   /* alvo */
+      --orange: #FB923C;                       /* acima do melhor preço */
+      --cyan: #22D3EE; --cyan-soft: #0B2A31;   /* reposição de estoque */
+      --r-card: 20px; --r-ctl: 12px;
+      --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+    button { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .t2 { color: var(--text-2); } .t3 { color: var(--text-3); }
+    .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); } .pink { color: var(--pink); } .orange { color: var(--orange); } .cyan { color: var(--cyan); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .logo-store { width: 18px; height: 18px; border-radius: 5px; background: #fff; flex: none; object-fit: cover; }
+
+    /* ───────── estrutura ───────── */
+    .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100dvh; }
+    .side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 32px; padding: calc(28px + env(safe-area-inset-top)) 20px 24px; border-right: 1px solid var(--border); overflow-y: auto; }
+    .brand { display: block; height: 36px; color: var(--text); padding-left: 4px; }
+    .brand svg { height: 36px; width: auto; display: block; }
+    .side h2 { font-size: 12px; font-weight: 500; color: var(--text-3); margin: 0 0 6px; padding: 0 10px; display: flex; justify-content: space-between; }
+    .side-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .side-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border-radius: 10px; border: 0; background: none; color: var(--text-2); cursor: pointer; text-align: left; }
+    .side-item:hover { background: var(--surface); }
+    .side-item[aria-current="true"] { background: var(--surface); color: var(--text); font-weight: 500; }
+    .side-item .l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .side-item .l span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); flex: none; }
+    .dot.good { background: var(--good); } .dot.warn { background: var(--warn); }
+    .store-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; color: var(--text-2); }
+    .store-row .l { display: flex; align-items: center; gap: 10px; }
+    .device { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--r-ctl); background: var(--surface); border: 0; cursor: pointer; text-align: left; width: 100%; }
+    .device:hover { background: var(--surface-2); }
+    .device .txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+    .device b { font-weight: 500; font-size: 13px; }
+    .device small { font-size: 12px; color: var(--text-3); }
+
+    main { padding: calc(28px + env(safe-area-inset-top)) 48px calc(48px + env(safe-area-inset-bottom)); min-width: 0; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; color: var(--text-3); }
+    .crumbs { display: flex; gap: 8px; } .crumbs b { font-weight: 400; color: var(--text-2); }
+    .topbar .r { display: flex; align-items: center; gap: 16px; }
+    .updated { display: flex; align-items: center; gap: 8px; }
+    .updated.old { color: var(--warn); } .updated.old .dot { background: var(--warn); }
+    .icon-btn { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 0; background: var(--surface); color: var(--text-2); cursor: pointer; }
+    .icon-btn:hover { color: var(--text); background: var(--surface-2); }
+    .icon-btn .badge { position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--surface); }
+
+    .title-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 32px 0 24px; }
+    .title-row h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+    .title-row .l { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .title-row .r { display: flex; align-items: center; gap: 12px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+    .chip.good { background: var(--good-soft); } .chip.good .dot { background: var(--good); }
+    .chip.muted { background: var(--surface-2); color: var(--text-2); }
+    .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface); }
+    .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font: 500 12px var(--mono); color: var(--text-3); cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); }
+
+    /* alvo (editável no lugar) */
+    .target { position: relative; }
+    .target-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--r-ctl); border: 0; background: var(--surface); font-weight: 500; font-size: 13px; cursor: pointer; }
+    .target-btn:hover { background: var(--surface-2); }
+    .target-btn .i { color: var(--pink); }
+    .target-btn .edit { color: var(--text-3); width: 14px; height: 14px; }
+    .target-form { display: none; align-items: center; gap: 6px; height: 38px; padding: 0 6px 0 12px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: inset 0 0 0 1px var(--pink); }
+    .target.editing .target-btn { display: none; }
+    .target.editing .target-form { display: inline-flex; }
+    .target-form span { color: var(--text-3); font: 13px var(--mono); }
+    .target-form input { width: 84px; border: 0; outline: 0; background: none; color: var(--text); font: 500 15px var(--mono); }
+    .target-form button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 0; cursor: pointer; background: none; color: var(--text-2); }
+    .target-form button.ok { background: var(--primary); color: var(--on-primary); }
+    .target-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: 248px; padding: 8px; border-radius: 14px; background: var(--surface-3); box-shadow: 0 16px 40px rgba(0,0,0,.5); display: none; }
+    .target.editing .target-pop { display: block; }
+    .target-pop p { margin: 4px 8px 8px; font-size: 12px; color: var(--text-3); }
+    .target-pop button { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 9px 8px; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--text-2); font-size: 13px; }
+    .target-pop button:hover { background: var(--surface-2); color: var(--text); }
+    .target-pop button .mono { color: var(--text); }
+    .target-pop hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
+
+    /* grade principal */
+    .body { display: grid; grid-template-columns: minmax(0, 1fr) 352px; gap: 32px; align-items: stretch; }
+    .col { display: grid; gap: 24px; align-content: start; min-width: 0; }
+    .card { background: var(--surface); border-radius: var(--r-card); padding: 24px 28px; min-width: 0; }
+    .card-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .card-h h2 { font-size: 15px; font-weight: 500; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+    .card-h h2 small { font-size: 13px; font-weight: 400; color: var(--text-3); }
+    .link { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--text-2); font-size: 13px; cursor: pointer; padding: 0; }
+    .link:hover { color: var(--text); }
+
+    /* hero */
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 32px; padding: 32px; }
+    .hero .lbl { color: var(--text-2); }
+    .price { display: flex; align-items: baseline; gap: 4px; margin-top: 8px; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+    .price .big { font-size: 60px; line-height: 1.05; }
+    .price .cents { font-size: 26px; color: var(--text-3); font-weight: 500; letter-spacing: 0; }
+    .where { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 15px; font-weight: 500; }
+    .where .logo-store { width: 20px; height: 20px; }
+    .where small { font-size: 14px; font-weight: 400; color: var(--text-3); }
+    .verdict { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 10px 14px; border-radius: var(--r-ctl); font-size: 13px; font-weight: 500; }
+    .verdict.good { background: var(--good-soft); color: var(--good); }
+    .verdict.warn { background: var(--warn-soft); color: var(--warn); }
+    .verdict.muted { background: var(--surface-2); color: var(--text-2); }
+    .verdict.pink { background: var(--pink-soft); color: var(--pink); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-ctl); border: 0; font-weight: 500; font-size: 14px; cursor: pointer; }
+    .btn.primary { background: var(--primary); color: var(--on-primary); }
+    .btn.primary:hover { background: #fff; }
+    .btn.ghost { background: none; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border); }
+    .btn.ghost:hover { color: var(--text); background: var(--surface-2); }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .context { border-left: 1px solid var(--border); padding-left: 32px; display: grid; align-content: center; gap: 22px; }
+    .context .k { font-size: 13px; color: var(--text-3); }
+    .context .v { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .bar { height: 4px; border-radius: 3px; background: var(--surface-3); margin-top: 10px; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: var(--pink); }
+
+    /* gráfico */
+    .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3); }
+    .legend i { width: 56px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #34D399, #FACC15, #F2555A); }
+    .chart { position: relative; touch-action: pan-y; }
+    .chart svg { display: block; width: 100%; height: 240px; overflow: visible; }
+    .chart .axis { fill: var(--text-3); font: 12px var(--mono); }
+    .chart .grid { stroke: var(--border); }
+    .chart .target-line { stroke: var(--pink); stroke-width: 1.25; stroke-dasharray: 4 5; }
+    .chart .target-lbl { fill: var(--pink); font: 500 11px var(--mono); }
+    .chart .cross { stroke: rgba(255,255,255,.18); }
+    .chart .tag { position: absolute; pointer-events: none; padding: 4px 8px; border-radius: 8px; font: 500 11px var(--mono); white-space: nowrap; }
+    .chart .tag.min { background: var(--good-soft); color: var(--good); }
+    .chart .tip { position: absolute; pointer-events: none; padding: 8px 10px; border-radius: 10px; background: var(--surface-3); box-shadow: 0 6px 16px rgba(0,0,0,.4); text-align: right; white-space: nowrap; }
+    .chart .tip small { display: block; font: 11px var(--mono); color: var(--text-3); }
+    .chart .tip b { font: 600 14px var(--mono); }
+    .empty { padding: 32px 0; text-align: center; color: var(--text-3); }
+
+    /* ofertas */
+    .offers { list-style: none; margin: 0; padding: 0; }
+    .offers li + li { border-top: 1px solid var(--border); }
+    .offer { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 128px 16px; align-items: center; gap: 14px; padding: 14px 0; }
+    .offer .logo-store { width: 32px; height: 32px; border-radius: 9px; }
+    .offer .m { min-width: 0; display: grid; gap: 3px; }
+    .offer .m b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .offer .m small { font-size: 12px; color: var(--text-3); }
+    .offer .tag { font-size: 12px; font-weight: 500; text-align: right; }
+    .offer .p { font: 500 15px var(--mono); text-align: right; }
+    .offer .go { color: var(--text-3); }
+    .offer:hover .go { color: var(--text); }
+    .offer:hover .m b { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--text-3); }
+
+    /* timeline */
+    .tl { display: flex; flex-direction: column; }
+    .tl .card-h { margin-bottom: 24px; }
+    .feed { list-style: none; margin: 0; padding: 0; flex: 1; }
+    .feed li { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; }
+    .feed li::before { content: ""; position: absolute; left: 9.5px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+    .feed li:last-child::before { bottom: auto; height: 12px; }
+    .feed .node { position: relative; z-index: 1; grid-column: 1; justify-self: center; margin-top: 2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); color: var(--text-3); }
+    .feed .node svg { width: 13px; height: 13px; stroke-width: 2.25; }
+    .feed .node.good { background: var(--good-soft); color: var(--good); }
+    .feed .node.bad { background: var(--bad-soft); color: var(--bad); }
+    .feed .node.cyan { background: var(--cyan-soft); color: var(--cyan); }
+    .feed .node.warn { color: var(--warn); }
+    .feed .node.card-node { margin-top: 18px; }
+    .feed .body-c { grid-column: 2; min-width: 0; }
+    .feed .day { grid-column: 2; padding: 8px 0 16px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+    .feed li.first .day { padding-top: 0; }
+    .feed .line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-bottom: 20px; font-size: 13px; color: var(--text-2); }
+    .feed .line .mono { font-size: 12px; color: var(--text-3); }
+    .feed .line .logo-store { width: 16px; height: 16px; border-radius: 4px; }
+    .stack { position: relative; padding-bottom: 28px; }
+    .stack::before, .stack::after { content: ""; position: absolute; left: 7px; right: 7px; top: 5px; bottom: 28px; border-radius: 14px; background: var(--surface-3); opacity: .85; }
+    .stack::after { left: 14px; right: 14px; top: 10px; bottom: 18px; opacity: .5; z-index: -1; }
+    .stack::before { bottom: 23px; }
+    .stack > .pc { position: relative; z-index: 1; display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--surface-2); }
+    .stack { isolation: isolate; }
+    .pc .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pc .h .l { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+    .pc .h .l .logo-store { width: 20px; height: 20px; }
+    .pc .h .mono { font-size: 12px; }
+    .pc .v { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .pc small { font-size: 12px; color: var(--text-3); }
+    .tl-foot { border-top: 1px solid var(--border); padding-top: 12px; text-align: center; }
+
+    /* modal de avisos */
+    dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); border: 0; padding: 0; border-radius: var(--r-card); background: var(--surface); color: var(--text); box-shadow: 0 24px 64px rgba(0,0,0,.6); }
+    dialog::backdrop { background: rgba(0,0,0,.6); }
+    .dlg-h { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+    .dlg-h h2 { margin: 0; font-size: 16px; font-weight: 500; }
+    .dlg-b { padding: 24px; display: grid; gap: 16px; color: var(--text-2); }
+    .dlg-b .status { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 500; }
+    ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+    ol.steps code { font: 12.5px var(--mono); background: var(--surface-2); padding: 1px 6px; border-radius: 5px; color: var(--text); }
+    ol.steps a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+    textarea.code { width: 100%; height: 96px; font: 12px/1.4 var(--mono); background: var(--bg); color: var(--text-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; resize: none; }
+    .notice { font-size: 13px; border-radius: 10px; padding: 10px 12px; background: var(--warn-soft); color: var(--warn); }
+    .alerts-list { display: grid; gap: 14px; }
+    .alerts-list div b { display: block; color: var(--text); font-weight: 500; }
+    .alerts-list small { font: 12px var(--mono); color: var(--text-3); }
+    .row2 { display: flex; gap: 8px; } .row2 .btn { flex: 1; }
+
+    .foot-note { margin-top: 32px; text-align: center; font-size: 12px; color: var(--text-3); }
+
+    /* ───────── responsivo ───────── */
+    @media (max-width: 1240px) { main { padding-left: 32px; padding-right: 32px; } .body { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; } }
+    @media (max-width: 1080px) {
+      .body { grid-template-columns: minmax(0, 1fr); }
+      .tl .feed { flex: none; }
+    }
+    @media (max-width: 860px) {
+      .app { grid-template-columns: minmax(0, 1fr); }
+      .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px; padding: calc(16px + env(safe-area-inset-top)) 16px 0; border-right: 0; overflow: visible; }
+      .brand, .brand svg { height: 30px; }
+      .side-products { order: 3; flex-basis: 100%; }
+      .side-products h2, .side-stores, .device small { display: none; }
+      .side-products .side-list { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+      .side-item { width: auto; white-space: nowrap; padding: 8px 12px; background: var(--surface); }
+      .side-item .mono { display: none; }
+      .device { margin: 0 0 0 auto; width: auto; padding: 8px 12px; }
+      main { padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
+      .topbar .crumbs { display: none; }
+      .title-row { margin: 16px 0 20px; }
+      .title-row h1 { font-size: 20px; }
+      .hero { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; gap: 24px; }
+      .price .big { font-size: 48px; }
+      .context { border-left: 0; border-top: 1px solid var(--border); padding: 24px 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .context .v { font-size: 17px; }
+      .card { padding: 20px; }
+      .offer { grid-template-columns: 32px minmax(0, 1fr) auto; }
+      .offer .tag { grid-column: 2; grid-row: 2; text-align: left; margin-top: -10px; }
+      .offer .p { grid-column: 3; grid-row: 1; width: auto; }
+      .offer .go { display: none; }
+      .stores-mobile { display: block !important; }
+    }
+    .stores-mobile { display: none; }
+    .stores-mobile .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stores-mobile .chip { background: var(--surface); color: var(--text-2); padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></symbol>
+    <symbol id="i-equal" viewBox="0 0 24 24"><path d="M5 9h14"/><path d="M5 15h14"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="side" aria-label="Navegação">
+      <a class="brand" href="./" aria-label="Radar — início">
+        <!-- Logo/Lockup compacto/claro (Figma) -->
+        <svg viewBox="0 0 146 44" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.2915 0.0156706C11.8836 -0.076857 15.4748 0.265484 16.7708 0.385828C18.0667 0.506165 17.4005 0.478735 18.067 0.756434C18.7336 1.03418 20.1311 1.70049 20.7512 2.05221C21.3714 2.40395 21.5566 2.48719 21.7695 2.88518C21.9824 3.2832 21.7971 3.9498 22.047 4.45891C22.2969 4.96802 22.7229 5.50492 23.2506 5.93999C23.7782 6.37504 24.4725 6.70842 25.1945 7.05091C25.9165 7.39339 27.0921 7.7266 27.6012 7.97653C28.1102 8.22644 28.1104 8.31909 28.2493 8.53199C28.3881 8.7447 28.4989 8.76334 28.4341 9.2723C28.3693 9.78137 28.2493 10.9846 27.8791 11.5863C27.5089 12.188 26.6941 12.4197 26.2127 12.8826C25.7314 13.3454 25.4997 13.9656 25.0092 14.3637C24.5186 14.7616 24.0373 14.9838 23.2506 15.2893C22.4638 15.5947 21.0012 15.9094 20.2884 16.2149C19.5757 16.5203 19.3351 16.724 18.9926 17.1405C18.6501 17.5571 18.3722 18.094 18.2519 18.7142C18.1316 19.3344 18.1871 20.2229 18.2519 20.843C18.3167 21.4632 18.4559 21.9261 18.6225 22.4167C18.7891 22.9072 18.6501 22.8981 19.2701 23.8051C19.8903 24.7123 21.6307 26.8137 22.325 27.8782C23.0192 28.9427 23.1582 29.4055 23.4359 30.1923C23.7136 30.979 23.741 31.0069 23.9909 32.599C24.2408 34.1911 24.5745 38.0144 24.917 39.7268C25.2594 41.439 25.287 41.2078 26.0274 42.8739C26.1664 43.1866 26.3493 43.571 26.5565 44H13.5405C13.1641 43.478 12.9578 43.0705 12.7904 42.7812C12.5868 42.4298 12.624 43.0865 12.6055 42.2257C12.587 41.3647 12.7722 38.4586 12.6982 37.5977C12.6241 36.7369 12.3278 36.9959 12.1427 37.0422C11.9576 37.0885 11.7446 37.5327 11.5872 37.8752C11.4299 38.2177 11.3282 38.5696 11.2171 39.0787C11.106 39.5878 10.9669 40.3561 10.9391 40.93C10.9114 41.5039 10.7356 41.7632 11.0318 42.5037C11.2159 42.9641 11.4108 43.3887 11.7833 44H0.374195C0.378713 43.9108 0.383094 43.8132 0.386728 43.7068C0.45151 41.8091 0.312686 36.4869 0.386728 34.2653C0.460779 32.0438 0.479301 31.9048 0.849537 30.3776C1.21978 28.8503 2.25631 26.3511 2.60812 25.1014C2.95987 23.8517 2.91393 23.5275 2.97873 22.8795C3.04352 22.2317 3.13604 22.4167 2.97873 21.2136C2.82137 20.0102 2.23825 16.9739 2.05311 15.6594C1.86799 14.3451 2.11765 14.1043 1.86781 13.3454C1.61788 12.5863 0.877499 11.7715 0.57203 11.1235C0.266589 10.4756 0.0813809 10.1332 0.0165698 9.45761C-0.0482188 8.78195 0.090352 7.62489 0.201425 7.05091C0.31249 6.47707 0.247863 6.43053 0.664234 6.03264C1.08075 5.63463 2.00654 5.27357 2.70077 4.64421C3.39502 4.01476 4.07092 2.85726 4.82996 2.23707C5.58896 1.61695 6.32957 1.31153 7.23666 0.941289C8.14377 0.571028 8.69937 0.108235 10.2915 0.0156706ZM5.29277 5.84733C5.10764 5.78254 4.89451 5.68989 4.55201 5.75468C4.2095 5.81951 3.60794 6.01388 3.25623 6.21749C2.90448 6.42114 2.63617 6.65279 2.42327 6.95826C2.21042 7.26366 2.03454 7.71702 1.96046 8.06873C1.88641 8.42045 1.80315 8.55023 1.96046 9.087C2.11782 9.62388 2.62689 10.7812 2.88608 11.3088C3.1452 11.8363 3.28388 11.9568 3.53374 12.2345C3.78367 12.5122 4.10797 12.8174 4.36716 12.9748C4.6263 13.1321 4.90383 13.2248 5.10747 13.1601C5.31112 13.0953 5.43143 12.9471 5.57028 12.6046C5.70913 12.2621 5.84832 11.8641 5.94089 11.1235C6.03345 10.383 6.17202 8.99443 6.12574 8.16138C6.07943 7.32833 5.80177 6.5136 5.66293 6.12484C5.52415 5.73636 5.47784 5.91208 5.29277 5.84733ZM15.7525 3.90345C15.3361 3.8387 15.077 3.88506 14.6421 3.9961C14.207 4.10717 13.5775 4.32015 13.161 4.55156C12.7445 4.78296 12.3741 5.1346 12.1427 5.38453C11.9113 5.63445 11.8373 5.73643 11.7725 6.03264C11.7078 6.32882 11.6985 6.79141 11.7725 7.14311C11.8466 7.49486 12.0039 7.85591 12.2354 8.16138C12.4668 8.46685 12.7629 8.74487 13.161 8.9948C13.559 9.2447 14.1978 9.5314 14.6421 9.64246C15.0863 9.75353 15.2899 9.85532 15.8452 9.64246C16.4006 9.42956 17.493 8.74472 17.9744 8.34668C18.4557 7.94866 18.5944 7.57825 18.7147 7.23576C18.835 6.89329 18.835 6.66188 18.7147 6.31014C18.5943 5.95845 18.2335 5.43099 17.9744 5.10702C17.7152 4.78308 17.5116 4.56988 17.1414 4.36626C16.7711 4.16261 16.1691 3.96824 15.7525 3.90345Z"/><path d="M40.4531 35.9601V7.56006H52.3331C54.3865 7.56006 56.1598 7.90673 57.6531 8.60006C59.1465 9.29339 60.3065 10.2801 61.1331 11.5601C61.9598 12.8401 62.3731 14.3467 62.3731 16.0801C62.3731 17.3867 62.0931 18.5467 61.5331 19.5601C60.9731 20.5734 60.2131 21.3867 59.2531 22.0001C58.3198 22.6134 57.2798 22.9867 56.1331 23.1201L55.9331 22.7201C57.7731 22.7201 59.1865 23.1334 60.1731 23.9601C61.1865 24.7867 61.7598 26.0534 61.8931 27.7601L62.6131 35.9601H57.3331L56.7331 28.5201C56.6531 27.4001 56.2931 26.5734 55.6531 26.0401C55.0131 25.5067 53.9465 25.2401 52.4531 25.2401H45.6531V35.9601H40.4531ZM45.6531 20.6801H52.0131C53.5865 20.6801 54.8131 20.3067 55.6931 19.5601C56.5731 18.8134 57.0131 17.7601 57.0131 16.4001C57.0131 15.0134 56.5598 13.9467 55.6531 13.2001C54.7731 12.4534 53.4798 12.0801 51.7731 12.0801H45.6531V20.6801Z"/><path d="M72.3969 36.4401C70.1569 36.4401 68.3569 35.9334 66.9969 34.9201C65.6369 33.8801 64.9569 32.4401 64.9569 30.6001C64.9569 28.7601 65.5302 27.3201 66.6769 26.2801C67.8235 25.2401 69.5702 24.4934 71.9169 24.0401L78.9969 22.6401C78.9969 21.1201 78.6502 19.9867 77.9569 19.2401C77.2635 18.4667 76.2369 18.0801 74.8769 18.0801C73.6502 18.0801 72.6769 18.3734 71.9569 18.9601C71.2635 19.5201 70.7835 20.3334 70.5169 21.4001L65.3169 21.1601C65.7435 18.8934 66.7835 17.1601 68.4369 15.9601C70.0902 14.7334 72.2369 14.1201 74.8769 14.1201C77.9169 14.1201 80.2102 14.8934 81.7569 16.4401C83.3302 17.9601 84.1169 20.1467 84.1169 23.0001V30.7601C84.1169 31.3201 84.2102 31.7067 84.3969 31.9201C84.6102 32.1334 84.9169 32.2401 85.3169 32.2401H85.9969V35.9601C85.8369 36.0134 85.5702 36.0534 85.1969 36.0801C84.8502 36.1067 84.4902 36.1201 84.1169 36.1201C83.2369 36.1201 82.4502 35.9867 81.7569 35.7201C81.0635 35.4267 80.5302 34.9334 80.1569 34.2401C79.7835 33.5201 79.5969 32.5467 79.5969 31.3201L80.0369 31.6401C79.8235 32.5734 79.3569 33.4134 78.6369 34.1601C77.9435 34.8801 77.0635 35.4401 75.9969 35.8401C74.9302 36.2401 73.7302 36.4401 72.3969 36.4401ZM73.4369 32.7201C74.5835 32.7201 75.5702 32.4934 76.3969 32.0401C77.2235 31.5867 77.8635 30.9601 78.3169 30.1601C78.7702 29.3601 78.9969 28.4134 78.9969 27.3201V26.1201L73.4769 27.2401C72.3302 27.4801 71.5035 27.8401 70.9969 28.3201C70.5169 28.7734 70.2769 29.3734 70.2769 30.1201C70.2769 30.9467 70.5435 31.5867 71.0769 32.0401C71.6369 32.4934 72.4235 32.7201 73.4369 32.7201Z"/><path d="M95.4875 36.4401C93.6742 36.4401 92.1008 35.9867 90.7675 35.0801C89.4608 34.1734 88.4475 32.8801 87.7275 31.2001C87.0075 29.5201 86.6475 27.5467 86.6475 25.2801C86.6475 23.0134 87.0075 21.0401 87.7275 19.3601C88.4475 17.6801 89.4742 16.3867 90.8075 15.4801C92.1408 14.5734 93.7008 14.1201 95.4875 14.1201C96.9808 14.1201 98.2875 14.4267 99.4075 15.0401C100.554 15.6534 101.421 16.5201 102.007 17.6401V7.56006H107.127V35.9601H102.247L102.127 32.8001C101.541 33.9467 100.661 34.8401 99.4875 35.4801C98.3142 36.1201 96.9808 36.4401 95.4875 36.4401ZM97.0475 32.2801C98.1142 32.2801 99.0075 32.0134 99.7275 31.4801C100.474 30.9467 101.034 30.1601 101.407 29.1201C101.807 28.0534 102.007 26.7734 102.007 25.2801C102.007 23.7601 101.807 22.4801 101.407 21.4401C101.034 20.4001 100.474 19.6134 99.7275 19.0801C99.0075 18.5467 98.1142 18.2801 97.0475 18.2801C95.5008 18.2801 94.2608 18.9067 93.3275 20.1601C92.4208 21.3867 91.9675 23.0934 91.9675 25.2801C91.9675 27.4134 92.4208 29.1201 93.3275 30.4001C94.2608 31.6534 95.5008 32.2801 97.0475 32.2801Z"/><path d="M117.341 36.4401C115.101 36.4401 113.301 35.9334 111.941 34.9201C110.581 33.8801 109.901 32.4401 109.901 30.6001C109.901 28.7601 110.474 27.3201 111.621 26.2801C112.767 25.2401 114.514 24.4934 116.861 24.0401L123.941 22.6401C123.941 21.1201 123.594 19.9867 122.901 19.2401C122.207 18.4667 121.181 18.0801 119.821 18.0801C118.594 18.0801 117.621 18.3734 116.901 18.9601C116.207 19.5201 115.727 20.3334 115.461 21.4001L110.261 21.1601C110.687 18.8934 111.727 17.1601 113.381 15.9601C115.034 14.7334 117.181 14.1201 119.821 14.1201C122.861 14.1201 125.154 14.8934 126.701 16.4401C128.274 17.9601 129.061 20.1467 129.061 23.0001V30.7601C129.061 31.3201 129.154 31.7067 129.341 31.9201C129.554 32.1334 129.861 32.2401 130.261 32.2401H130.941V35.9601C130.781 36.0134 130.514 36.0534 130.141 36.0801C129.794 36.1067 129.434 36.1201 129.061 36.1201C128.181 36.1201 127.394 35.9867 126.701 35.7201C126.007 35.4267 125.474 34.9334 125.101 34.2401C124.727 33.5201 124.541 32.5467 124.541 31.3201L124.981 31.6401C124.767 32.5734 124.301 33.4134 123.581 34.1601C122.887 34.8801 122.007 35.4401 120.941 35.8401C119.874 36.2401 118.674 36.4401 117.341 36.4401ZM118.381 32.7201C119.527 32.7201 120.514 32.4934 121.341 32.0401C122.167 31.5867 122.807 30.9601 123.261 30.1601C123.714 29.3601 123.941 28.4134 123.941 27.3201V26.1201L118.421 27.2401C117.274 27.4801 116.447 27.8401 115.941 28.3201C115.461 28.7734 115.221 29.3734 115.221 30.1201C115.221 30.9467 115.487 31.5867 116.021 32.0401C116.581 32.4934 117.367 32.7201 118.381 32.7201Z"/><path d="M133.066 35.9601V14.6001H137.866L138.066 20.5201L137.626 20.4401C137.946 18.3867 138.546 16.9067 139.426 16.0001C140.332 15.0667 141.559 14.6001 143.106 14.6001H145.066V19.0001H143.066C141.972 19.0001 141.066 19.1601 140.346 19.4801C139.626 19.8001 139.079 20.3067 138.706 21.0001C138.359 21.6667 138.186 22.5467 138.186 23.6401V35.9601H133.066Z"/></svg>
+      </a>
+      <nav class="side-products" aria-label="Placas monitoradas">
+        <h2>Monitorando</h2>
+        <ul class="side-list" id="products-nav"></ul>
+      </nav>
+      <section class="side-stores" aria-label="Lojas na última busca">
+        <h2>Lojas</h2>
+        <div id="stores-side"></div>
+      </section>
+      <button class="device" id="device-btn" type="button">
+        <svg class="i"><use href="#i-phone"/></svg>
+        <span class="txt"><b id="device-title">Avisos</b><small id="device-sub">Verificando…</small></span>
+        <span class="dot" id="device-dot"></span>
+      </button>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="crumbs"><span>Placas de vídeo</span><span>/</span><b id="crumb-name">…</b></div>
+        <div class="r">
+          <span class="updated" id="updated"><span class="dot good"></span><span></span></span>
+          <button class="icon-btn" id="bell-btn" type="button" aria-label="Últimos avisos">
+            <svg class="i"><use href="#i-bell"/></svg><span class="badge" id="bell-badge" hidden></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="title-row">
+        <div class="l"><h1 id="p-name">Carregando…</h1><span id="p-stock"></span></div>
+        <div class="r">
+          <div class="seg" id="period" role="group" aria-label="Período do gráfico">
+            <button type="button" data-days="7" aria-pressed="false">7d</button>
+            <button type="button" data-days="30" aria-pressed="true">30d</button>
+            <button type="button" data-days="90" aria-pressed="false">90d</button>
+          </div>
+          <div class="target" id="target">
+            <button class="target-btn" type="button" id="target-btn" aria-haspopup="true">
+              <svg class="i"><use href="#i-target"/></svg><span id="target-label">Definir alvo</span><svg class="i edit"><use href="#i-pencil"/></svg>
+            </button>
+            <form class="target-form" id="target-form" autocomplete="off">
+              <span>R$</span>
+              <input id="target-input" inputmode="numeric" aria-label="Preço-alvo em reais" placeholder="4.000">
+              <button class="ok" type="submit" aria-label="Salvar alvo"><svg class="i"><use href="#i-check"/></svg></button>
+              <button type="button" id="target-cancel" aria-label="Cancelar"><svg class="i"><use href="#i-x"/></svg></button>
+            </form>
+            <div class="target-pop" id="target-pop" role="menu"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="col">
+          <section class="card hero" id="hero" aria-live="polite"><div class="empty">Carregando…</div></section>
+
+          <section class="card">
+            <div class="card-h">
+              <h2>Histórico do menor preço</h2>
+              <span class="legend" aria-hidden="true">barato <i></i> caro</span>
+            </div>
+            <div class="chart" id="chart"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-h">
+              <h2>Ofertas <small id="offers-count"></small></h2>
+              <button class="link" id="offers-more" type="button" hidden>Ver todas <svg class="i" style="width:14px;height:14px"><use href="#i-chev"/></svg></button>
+            </div>
+            <ul class="offers" id="offers"></ul>
+          </section>
+
+          <section class="stores-mobile" aria-label="Lojas na última busca">
+            <div class="chips" id="stores-mobile"></div>
+          </section>
+        </div>
+
+        <section class="card tl" aria-label="Registros de preço">
+          <div class="card-h"><h2>Registros de preço</h2><span class="t3" style="font-size:13px">às 9h e 19h</span></div>
+          <ul class="feed" id="feed"></ul>
+          <div class="tl-foot"><button class="link" id="feed-more" type="button">Ver histórico completo</button></div>
+        </section>
+      </div>
+
+      <p class="foot-note">Preços à vista (PIX) quando a loja informa. Atualizado automaticamente 2× por dia.</p>
+    </main>
+  </div>
+
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <div class="dlg-h">
+      <h2 id="dlg-title">Avisos no celular</h2>
+      <button class="icon-btn" type="button" id="dlg-close" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dlg-b" id="dlg-body"></div>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
