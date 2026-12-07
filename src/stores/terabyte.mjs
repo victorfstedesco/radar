@@ -16,9 +16,11 @@ export async function search(query) {
         stock: el.dataset.tssEstoque,
       })),
     );
+    // A busca real sempre lista cards (mesmo os esgotados). Página sem nenhum
+    // card = bloqueio ou erro, e não "zero ofertas".
     if (!items.length) {
       const title = await page.title();
-      if (/just a moment|attention|access denied/i.test(title)) throw new Error(`bloqueado ("${title}")`);
+      throw new Error(`página sem produtos — possível bloqueio ("${title}")`);
     }
     return items
       .filter((i) => i.stock !== '0')
