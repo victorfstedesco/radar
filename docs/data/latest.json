@@ -1,29 +1,29 @@
 {
-  "updatedAt": "2026-12-07T16:26:14.435Z",
+  "updatedAt": "2026-12-07T16:26:26.930Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
       "ok": true,
-      "found": 31,
-      "kept": 0,
+      "found": 30,
+      "kept": 1,
       "onde": "nuvem",
-      "updatedAt": "2026-12-07T05:20:16.618Z"
+      "updatedAt": "2026-12-07T16:26:26.930Z"
     },
     "terabyte": {
       "name": "Terabyte",
       "ok": true,
-      "found": 17,
+      "found": 15,
       "kept": 0,
       "onde": "nuvem",
-      "updatedAt": "2026-12-07T05:20:16.618Z"
+      "updatedAt": "2026-12-07T16:26:26.930Z"
     },
     "amazon": {
       "name": "Amazon",
       "ok": true,
-      "found": 53,
+      "found": 39,
       "kept": 5,
       "onde": "nuvem",
-      "updatedAt": "2026-12-07T05:20:16.618Z"
+      "updatedAt": "2026-12-07T16:26:26.930Z"
     },
     "pichau": {
       "name": "Pichau",
@@ -201,7 +201,7 @@
           "brand": "Sapphire",
           "price": 4600,
           "url": "https://www.amazon.com.br/dp/B0F8C6MWSY",
-          "seenAt": "2026-12-07T05:20:16.618Z"
+          "seenAt": "2026-12-07T16:26:26.930Z"
         },
         {
           "store": "pichau",
@@ -219,7 +219,7 @@
           "brand": "Sapphire",
           "price": 5959.35,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-07T05:20:16.618Z"
+          "seenAt": "2026-12-07T16:26:26.930Z"
         },
         {
           "store": "amazon",
@@ -228,7 +228,7 @@
           "brand": "ASUS",
           "price": 6071.45,
           "url": "https://www.amazon.com.br/dp/B0FLHBFFX4",
-          "seenAt": "2026-12-07T05:20:16.618Z"
+          "seenAt": "2026-12-07T16:26:26.930Z"
         },
         {
           "store": "amazon",
@@ -237,7 +237,16 @@
           "brand": "ASRock",
           "price": 6090.45,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-07T05:20:16.618Z"
+          "seenAt": "2026-12-07T16:26:26.930Z"
+        },
+        {
+          "store": "kabum",
+          "storeName": "Kabum",
+          "title": "Placa de Vídeo ASUS Prime RX 9060 XT OC Edition AMD Radeon, 16GB, GDDR6 - 90YV0LF1-M0AA00",
+          "brand": "ASUS",
+          "price": 6243.04,
+          "url": "https://www.kabum.com.br/produto/1085941/placa-de-video-asus-prime-rx-9060-xt-oc-edition-amd-radeon-16gb-gddr6-90yv0lf1-m0aa00",
+          "seenAt": "2026-12-07T16:26:26.930Z"
         },
         {
           "store": "amazon",
@@ -246,7 +255,7 @@
           "brand": "XFX",
           "price": 6555,
           "url": "https://www.amazon.com.br/dp/B0GVPL4Z82",
-          "seenAt": "2026-12-07T05:20:16.618Z"
+          "seenAt": "2026-12-07T16:26:26.930Z"
         }
       ],
       "low30": {
