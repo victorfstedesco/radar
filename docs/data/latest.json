@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T01:47:56.890Z",
+  "updatedAt": "2026-12-07T01:50:33.427Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
@@ -17,7 +17,7 @@
     "terabyte": {
       "name": "Terabyte",
       "ok": true,
-      "found": 0,
+      "found": 17,
       "kept": 0
     },
     "amazon": {
