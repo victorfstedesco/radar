@@ -1,21 +1,13 @@
 {
-  "updatedAt": "2026-12-07T03:08:25.517Z",
+  "updatedAt": "2026-12-07T03:12:14.478Z",
   "stores": {
-    "pichau": {
-      "name": "Pichau",
-      "ok": true,
-      "found": 15,
-      "kept": 11,
-      "onde": "mac",
-      "updatedAt": "2026-12-07T03:07:49.168Z"
-    },
     "kabum": {
       "name": "Kabum",
       "ok": true,
       "found": 31,
       "kept": 0,
       "onde": "nuvem",
-      "updatedAt": "2026-12-07T03:08:25.517Z"
+      "updatedAt": "2026-12-07T03:12:14.478Z"
     },
     "terabyte": {
       "name": "Terabyte",
@@ -23,7 +15,7 @@
       "found": 17,
       "kept": 0,
       "onde": "nuvem",
-      "updatedAt": "2026-12-07T03:08:25.517Z"
+      "updatedAt": "2026-12-07T03:12:14.478Z"
     },
     "amazon": {
       "name": "Amazon",
@@ -31,7 +23,15 @@
       "found": 42,
       "kept": 5,
       "onde": "nuvem",
-      "updatedAt": "2026-12-07T03:08:25.517Z"
+      "updatedAt": "2026-12-07T03:12:14.478Z"
+    },
+    "pichau": {
+      "name": "Pichau",
+      "ok": true,
+      "found": 15,
+      "kept": 11,
+      "onde": "mac",
+      "updatedAt": "2026-12-07T03:07:49.168Z"
     }
   },
   "products": [
@@ -201,7 +201,7 @@
           "brand": "Sapphire",
           "price": 4600,
           "url": "https://www.amazon.com.br/dp/B0F8C6MWSY",
-          "seenAt": "2026-12-07T03:08:25.517Z"
+          "seenAt": "2026-12-07T03:12:14.478Z"
         },
         {
           "store": "pichau",
@@ -219,7 +219,7 @@
           "brand": "Sapphire",
           "price": 5959.35,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-07T03:08:25.517Z"
+          "seenAt": "2026-12-07T03:12:14.478Z"
         },
         {
           "store": "amazon",
@@ -228,7 +228,7 @@
           "brand": "ASUS",
           "price": 6071.45,
           "url": "https://www.amazon.com.br/dp/B0FLHBFFX4",
-          "seenAt": "2026-12-07T03:08:25.517Z"
+          "seenAt": "2026-12-07T03:12:14.478Z"
         },
         {
           "store": "amazon",
@@ -237,7 +237,7 @@
           "brand": "ASRock",
           "price": 6090.45,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-07T03:08:25.517Z"
+          "seenAt": "2026-12-07T03:12:14.478Z"
         },
         {
           "store": "amazon",
@@ -246,7 +246,7 @@
           "brand": "XFX",
           "price": 6555,
           "url": "https://www.amazon.com.br/dp/B0GVPL4Z82",
-          "seenAt": "2026-12-07T03:08:25.517Z"
+          "seenAt": "2026-12-07T03:12:14.478Z"
         }
       ],
       "low30": {
