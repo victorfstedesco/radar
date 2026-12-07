@@ -2,8 +2,11 @@ name: Robô de preços
 
 on:
   schedule:
-    # 09:00 e 19:00 no horário de Brasília (UTC-3). O GitHub pode atrasar alguns minutos.
-    - cron: '0 12,22 * * *'
+    # De hora em hora, das 07:17 às 23:17 no horário de Brasília (UTC-3).
+    # Minuto 17 de propósito: no minuto :00 o GitHub fica sobrecarregado e
+    # chega a descartar agendamentos. Rodar toda hora também garante que, se
+    # um horário for perdido, o próximo cobre.
+    - cron: '17 0-2,10-23 * * *'
   workflow_dispatch: {}   # botão "Run workflow" para rodar na hora
 
 permissions:

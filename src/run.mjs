@@ -120,7 +120,14 @@ async function main() {
     const series = (history[product.id] ??= []);
     const prevPoint = series.at(-1);
     const point = { t: now, min: best?.price ?? null, store: best?.store ?? null, brand: best?.brand ?? null, count: dedup.length };
-    series.push(point);
+    // Sem mudança em relação aos 2 últimos registros → só estende o último
+    // (o gráfico continua até agora, mas o histórico não lota de "sem mudança").
+    const same = (a, b) => a && b && a.min === b.min;
+    if (same(point, prevPoint) && same(prevPoint, series.at(-2))) {
+      Object.assign(prevPoint, { t: now, count: point.count, checks: (prevPoint.checks ?? 1) + 1 });
+    } else {
+      series.push(point);
+    }
     const keepFrom = Date.now() - (config.dias_de_historico ?? 90) * 864e5;
     history[product.id] = series.filter((p) => Date.parse(p.t) >= keepFrom);
 

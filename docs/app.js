@@ -27,12 +27,13 @@ function dayLabel(t) {
   return `${wd[0].toUpperCase()}${wd.slice(1)}, ${ddmm(t)}`;
 }
 
-/** Próxima execução do robô (09h e 19h, horário de Brasília). */
+/** Próxima execução do robô: de hora em hora, das 07:17 às 23:17 (horário de Brasília). */
+const RUN_FIRST = 7, RUN_LAST = 23, RUN_MIN = 17;
 function nextRun() {
-  const now = new Date();
-  const brt = new Date(now.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
-  const h = brt.getHours() + brt.getMinutes() / 60;
-  return h < 9 ? '09:00' : h < 19 ? '19:00' : '09:00';
+  const brt = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+  let h = brt.getHours() + (brt.getMinutes() >= RUN_MIN ? 1 : 0);
+  if (h < RUN_FIRST || h > RUN_LAST) h = RUN_FIRST;
+  return `${String(h).padStart(2, '0')}:${RUN_MIN}`;
 }
 
 /** Encurta o título do anúncio: "Placa de Vídeo Asus Radeon RX 9060 XT Dual, 16GB…" → "ASUS Dual". */
@@ -125,9 +126,14 @@ function macAge(s) {
 function renderTop(p) {
   const t = state.latest.updatedAt;
   const hours = (Date.now() - Date.parse(t)) / 36e5;
+  // Atrasado = passou de 2 buscas sem atualizar, dentro da janela 7h–23h
+  // (de madrugada o robô para de propósito; aí só avisa depois de 10 h).
+  const brtH = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })).getHours();
+  const inWindow = brtH >= RUN_FIRST + 1 && brtH <= RUN_LAST;
+  const old = inWindow ? hours > 2.5 : hours > 10;
   const el = $('#updated');
-  el.classList.toggle('old', hours > 14);
-  el.lastElementChild.textContent = hours > 14
+  el.classList.toggle('old', old);
+  el.lastElementChild.textContent = old
     ? `Dados de ${dayLabel(t).toLowerCase()} às ${hhmm(t)}`
     : `Atualizado ${dayLabel(t) === 'Hoje' ? 'às' : `${dayLabel(t).toLowerCase()} às`} ${hhmm(t)}`;
   el.title = new Date(t).toLocaleString('pt-BR');
@@ -561,7 +567,7 @@ function renderRefresh() {
   const macInfo = online === true ? 'Mac ligado' : online === false ? 'Mac desligado — o pedido espera na fila' : 'status do Mac indisponível';
   const t = state.latest?.updatedAt;
   body.innerHTML = `
-    <p style="margin:0">${t ? `Última atualização: ${dayLabel(t).toLowerCase()} às ${hhmm(t)}.` : ''} O robô busca de novo agora, sem esperar as 9h/19h.</p>
+    <p style="margin:0">${t ? `Última atualização: ${dayLabel(t).toLowerCase()} às ${hhmm(t)}.` : ''} O robô busca de novo agora, sem esperar a próxima busca automática (${nextRun()}).</p>
     <label class="pick"><input type="checkbox" id="pk-cloud" ${job.pick.cloud ? 'checked' : ''}>
       <span><b>${esc(cloudNames)}</b><small>Servidor do GitHub · uns 2 min</small></span></label>
     <label class="pick"><input type="checkbox" id="pk-mac" ${job.pick.mac ? 'checked' : ''}>

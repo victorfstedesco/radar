@@ -11,7 +11,7 @@ O app do celular é um site (GitHub Pages) que pode ser instalado na tela inicia
 ## Como funciona
 
 ```
-GitHub Actions (09h e 19h)
+GitHub Actions (de hora em hora, 7h–23h)
   └─ abre a busca da Kabum, Pichau, Terabyte e Amazon
   └─ filtra os anúncios pelas regras do config.yml
   └─ salva em docs/data/ (latest.json + history.json)
@@ -57,7 +57,7 @@ O `PUSH_SUBSCRIPTIONS` aceita uma lista: `[{...código do celular 1...}, {...có
 
 A Pichau bloqueia os servidores do GitHub (e de nuvens como a Oracle), mas aceita a internet de casa. Por isso:
 
-- `config.yml → lojas` rodam no servidor do GitHub às 9h e 19h;
+- `config.yml → lojas` rodam no servidor do GitHub de hora em hora, das 7h às 23h (minuto 17);
 - `config.yml → lojas_pelo_mac` (Pichau) só rodam quando você pede, no seu Mac.
 
 No Mac está instalado o **runner do GitHub Actions** em `~/radar-runner` (nome `mac-de-casa`, etiqueta `radar`), rodando como serviço em segundo plano. O workflow `Pichau pelo Mac` usa esse runner.
