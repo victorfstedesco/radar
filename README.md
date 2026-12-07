@@ -53,8 +53,26 @@ Abra o site no Safari → Compartilhar → **Adicionar à Tela de Início** → 
 ### Mais de um celular
 O `PUSH_SUBSCRIPTIONS` aceita uma lista: `[{...código do celular 1...}, {...código do celular 2...}]`.
 
+## Pichau pelo Mac (sob demanda)
+
+A Pichau bloqueia os servidores do GitHub (e de nuvens como a Oracle), mas aceita a internet de casa. Por isso:
+
+- `config.yml → lojas` rodam no servidor do GitHub às 9h e 19h;
+- `config.yml → lojas_pelo_mac` (Pichau) só rodam quando você pede, no seu Mac.
+
+No Mac está instalado o **runner do GitHub Actions** em `~/radar-runner` (nome `mac-de-casa`, etiqueta `radar`), rodando como serviço em segundo plano. O workflow `Pichau pelo Mac` usa esse runner.
+
+- **Pelo painel:** ícone ↻ ao lado da Pichau → "Buscar Pichau agora". Na 1ª vez, o painel pede uma chave do GitHub (fine-grained, só o repositório `radar`, permissões *Actions: Read and write* e *Administration: Read-only*). Ela fica salva só no aparelho.
+- **Pelo GitHub:** Actions → Pichau pelo Mac → Run workflow.
+- Com o Mac desligado, o pedido fica na fila por até 24 h.
+- Preços sem atualização há mais de `horas_validade_preco` (48 h) saem do painel.
+
+Comandos do runner (na pasta `~/radar-runner`): `./svc.sh status`, `./svc.sh stop`, `./svc.sh start`. Para remover: `./svc.sh uninstall` e `./config.sh remove --token <token de remoção do GitHub>`.
+
+**Segurança:** o repositório exige aprovação para qualquer workflow vindo de contribuidores externos, e o workflow do Mac só roda por `workflow_dispatch`.
+
 ## Limitações conhecidas
 
-- **Mercado Livre** ficou de fora: ele bloqueia robôs e a API dele agora exige login.
+- **Mercado Livre, Magalu, Casas Bahia** bloqueiam os servidores; os comparadores **Zoom/Buscapé** funcionam e trazem Magalu e Webcontinental (ainda não integrados).
 - Na **Amazon** não dá para saber o vendedor pela página de busca, então anúncios de terceiros podem aparecer.
 - Se uma loja bloquear uma execução, o app mostra "falhou" e o robô mantém o último preço conhecido dela para não gerar alertas falsos.
