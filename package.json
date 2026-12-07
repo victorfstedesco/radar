@@ -6,7 +6,7 @@
   "description": "Robô que acompanha preços de placas de vídeo em lojas confiáveis e avisa no celular.",
   "scripts": {
     "scrape": "node src/run.mjs",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "serve": "npx --yes http-server docs -p 8080 -c-1"
   },
   "engines": {
