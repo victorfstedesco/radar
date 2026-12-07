@@ -43,9 +43,17 @@ produtos:
 # Lojas que o robô consulta. Para tirar uma loja, apague a linha.
 lojas:
   - kabum
-  - pichau
   - terabyte
   - amazon
+
+# Lojas que bloqueiam o servidor do GitHub e só funcionam pela internet de casa.
+# Elas NÃO rodam no horário automático: só quando você aperta
+# "Buscar pelo Mac" no painel (o Mac precisa estar ligado).
+lojas_pelo_mac:
+  - pichau
+
+# Preço não atualizado há mais que isso sai do painel (evita mostrar preço velho).
+horas_validade_preco: 48
 
 # Na Kabum, aceitar anúncios de vendedores parceiros (marketplace)?
 # false = só produtos vendidos e entregues pela própria Kabum.

@@ -30,5 +30,6 @@ export async function search(query) {
 
 async function assertNotBlocked(page) {
   const title = await page.title();
-  if (/manuten|just a moment|attention/i.test(title)) throw new Error(`bloqueado ("${title}")`);
+  if (/manuten|just a moment|attention|momento/i.test(title)) throw new Error(`bloqueado ("${title}")`);
+  throw new Error(`página sem produtos — possível bloqueio ("${title}")`);
 }

@@ -14,9 +14,11 @@ export async function search(query) {
         sponsored: /patrocinado/i.test(el.innerText.slice(0, 200)),
       })),
     );
+    // Uma busca real sempre traz cards; página vazia = bloqueio/erro, não "zero ofertas".
     if (!items.length) {
       const html = await page.content();
       if (/captcha|bm-verify|validateCaptcha/i.test(html)) throw new Error('bloqueado (captcha)');
+      throw new Error(`página sem produtos — possível bloqueio ("${await page.title()}")`);
     }
     return items
       .filter((i) => i.asin && i.price)

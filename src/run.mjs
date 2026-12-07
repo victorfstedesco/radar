@@ -28,16 +28,32 @@ async function readJSON(file, fallback) {
 
 async function main() {
   const config = YAML.parse(await fs.readFile(path.join(ROOT, 'config.yml'), 'utf8'));
-  const storeIds = (config.lojas ?? []).filter((id) => {
-    if (STORES[id]) return true;
-    console.warn(`⚠️  Loja "${id}" ainda não tem leitor — ignorada.`);
-    return false;
-  });
+  const known = (ids) =>
+    (ids ?? []).filter((id) => {
+      if (STORES[id]) return true;
+      console.warn(`⚠️  Loja "${id}" ainda não tem leitor — ignorada.`);
+      return false;
+    });
+  // ONDE=mac → roda só as lojas que dependem do Mac (ex.: Pichau), a pedido.
+  // Sem ONDE → roda as lojas normais no servidor do GitHub.
+  const onde = process.env.ONDE === 'mac' ? 'mac' : 'nuvem';
+  const cloudIds = known(config.lojas);
+  const macIds = known(config.lojas_pelo_mac);
+  const runIds = onde === 'mac' ? macIds : cloudIds;
+  const allIds = [...new Set([...cloudIds, ...macIds])];
+  console.log(`🤖 Rodando ${onde === 'mac' ? 'no Mac' : 'no servidor'}: ${runIds.join(', ') || '(nenhuma loja)'}`);
+
   const prevLatest = await readJSON(LATEST, { products: [], alerts: [] });
   const history = await readJSON(HISTORY, {});
   const now = new Date().toISOString();
+  const validadeMs = (Number(config.horas_validade_preco) || 48) * 36e5;
 
   const storeStatus = {};
+  // Lojas que não rodam agora mantêm o status da última vez.
+  for (const id of allIds) {
+    if (runIds.includes(id)) continue;
+    storeStatus[id] = { ...(prevLatest.stores?.[id] ?? { name: STORES[id].name, ok: true, found: 0, kept: 0 }), onde: macIds.includes(id) ? 'mac' : 'nuvem' };
+  }
   const products = [];
   const messages = [];
 
@@ -46,10 +62,16 @@ async function main() {
     const rules = compileRules(product);
     const prevProduct = prevLatest.products?.find((p) => p.id === product.id);
     const offers = [];
+    const prevOffers = (prevProduct?.offers ?? []).map((o) => ({ ...o, seenAt: o.seenAt ?? prevLatest.updatedAt ?? now }));
 
-    for (const id of storeIds) {
+    // Lojas que não rodam agora: mantém as ofertas da última busca delas.
+    for (const id of allIds) {
+      if (!runIds.includes(id)) offers.push(...prevOffers.filter((o) => o.store === id));
+    }
+
+    for (const id of runIds) {
       const store = STORES[id];
-      const status = (storeStatus[id] ??= { name: store.name, ok: true, found: 0, kept: 0 });
+      const status = (storeStatus[id] ??= { name: store.name, ok: true, found: 0, kept: 0, onde, updatedAt: now });
       try {
         const raw = await withRetry(() => store.search(product.busca));
         status.found += raw.length;
@@ -65,6 +87,7 @@ async function main() {
             brand: detectBrand(offer.title, offer.brandHint),
             price: Math.round(offer.price * 100) / 100,
             url: offer.url,
+            seenAt: now,
           });
           kept++;
         }
@@ -75,14 +98,17 @@ async function main() {
         status.error = err.message.split('\n')[0].slice(0, 160);
         // Se a loja falhou, reaproveita os preços anteriores dela para não
         // gerar alertas falsos de "preço caiu/subiu".
-        const stale = (prevProduct?.offers ?? []).filter((o) => o.store === id).map((o) => ({ ...o, stale: true }));
+        const stale = prevOffers.filter((o) => o.store === id).map((o) => ({ ...o, stale: true }));
         offers.push(...stale);
         console.log(`   ❌ ${store.name}: ${status.error}${stale.length ? ` (mantendo ${stale.length} preço(s) anterior(es))` : ''}`);
       }
     }
 
-    offers.sort((a, b) => a.price - b.price);
-    const dedup = dedupe(offers);
+    // Preço visto há mais tempo que a validade sai do painel (evita preço velho).
+    const fresh = offers.filter((o) => Date.now() - Date.parse(o.seenAt) <= validadeMs);
+    if (fresh.length < offers.length) console.log(`   🧹 ${offers.length - fresh.length} preço(s) com mais de ${validadeMs / 36e5} h removido(s)`);
+    fresh.sort((a, b) => a.price - b.price);
+    const dedup = dedupe(fresh);
     const best = dedup[0] ?? null;
 
     // Menor preço por fabricante
