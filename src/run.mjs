@@ -144,7 +144,9 @@ async function main() {
 
   const alerts = [...messages.map((m) => ({ ...m, t: now })), ...(prevLatest.alerts ?? [])].slice(0, 30);
   await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(LATEST, JSON.stringify({ updatedAt: now, stores: storeStatus, products, alerts }, null, 2));
+  // Ordem fixa das lojas (a do config.yml), não importa qual robô salvou por último.
+  const stores = Object.fromEntries(allIds.filter((id) => storeStatus[id]).map((id) => [id, storeStatus[id]]));
+  await fs.writeFile(LATEST, JSON.stringify({ updatedAt: now, stores, products, alerts }, null, 2));
   await fs.writeFile(HISTORY, JSON.stringify(history));
   console.log(`\n💾 Dados salvos em docs/data/`);
 

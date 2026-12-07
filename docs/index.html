@@ -69,10 +69,16 @@
     /* lojas buscadas pelo Mac, a pedido */
     .mac-btn { display: grid; place-items: center; width: 28px; height: 28px; margin: -6px -6px -6px 0; border-radius: 8px; border: 0; background: none; color: var(--text-2); cursor: pointer; }
     .mac-btn:hover { background: var(--surface-2); color: var(--text); }
-    .mac-btn.running .i, .chip.running .i { animation: spin 1s linear infinite; }
+    .mac-btn.running .i, .chip.running .i, .icon-btn.running .i { animation: spin 1s linear infinite; }
     button.chip { border: 0; cursor: pointer; font: inherit; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .mac-btn.running .i, .chip.running .i { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .mac-btn.running .i, .chip.running .i, .icon-btn.running .i { animation: none; } }
+    .pick { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; background: var(--surface-2); cursor: pointer; }
+    .pick input { margin: 3px 0 0; width: 18px; height: 18px; accent-color: var(--text); flex: none; }
+    .pick span { display: grid; gap: 4px; min-width: 0; }
+    .pick b { color: var(--text); font-weight: 500; }
+    .pick small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--text-3); font-size: 12.5px; }
+    .btn:disabled { opacity: .45; cursor: default; }
     .field { width: 100%; min-height: 44px; padding: 0 12px; font: 13px var(--mono); background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; }
     .field:focus { outline: 0; border-color: var(--text-3); }
     .mac-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -333,6 +339,7 @@
         <div class="crumbs"><span>Placas de vídeo</span><span>/</span><b id="crumb-name">…</b></div>
         <div class="r">
           <span class="updated" id="updated"><span class="dot good"></span><span></span></span>
+          <button class="icon-btn" id="refresh-btn" type="button" aria-label="Atualizar preços agora" title="Atualizar preços agora"><svg class="i"><use href="#i-refresh"/></svg></button>
           <button class="icon-btn" id="bell-btn" type="button" aria-label="Últimos avisos">
             <svg class="i"><use href="#i-bell"/></svg><span class="badge" id="bell-badge" hidden></span>
           </button>

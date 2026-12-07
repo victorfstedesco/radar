@@ -95,7 +95,7 @@ function renderSide(p) {
     </button></li>`).join('');
 
   const stores = Object.entries(state.latest.stores ?? {});
-  const running = Boolean(macJob.active);
+  const running = macRunning();
   $('#stores-side').innerHTML = stores.map(([id, s]) => {
     const mac = s.onde === 'mac';
     const val = mac ? macAge(s) : s.ok ? s.kept : 'falhou';
@@ -440,18 +440,23 @@ $('#bell-btn').onclick = () => {
 };
 $('#device-btn').onclick = () => { $('#dlg-title').textContent = 'Avisos no celular'; renderNotify(); dlg.showModal(); };
 
-// ───────────────────────── buscar pelo Mac (Pichau) ─────────────────────────
-// O botão pede ao GitHub para rodar a tarefa "Pichau pelo Mac", que executa no
-// Mac de casa (a Pichau bloqueia os servidores do GitHub). Precisa de uma chave
-// do GitHub com permissão só para rodar o robô; ela fica salva só neste aparelho.
+// ───────────────────────── atualizar agora ─────────────────────────
+// O botão "Atualizar" pede ao GitHub para rodar o robô na hora:
+//  • "Robô de preços"  → servidor do GitHub (Kabum, Terabyte, Amazon…)
+//  • "Pichau pelo Mac" → o Mac de casa (lojas que bloqueiam o servidor)
+// Precisa de uma chave do GitHub com permissão só para rodar o robô; ela fica
+// salva só neste aparelho.
 const REPO = (() => {
   const m = location.hostname.match(/^([^.]+)\.github\.io$/);
   const r = location.pathname.split('/').filter(Boolean)[0];
   return m && r ? `${m[1]}/${r}` : 'victorfstedesco/radar';
 })();
-const WF = 'pichau-mac.yml';
+const WF_CLOUD = 'robo.yml';
+const WF_MAC = 'pichau-mac.yml';
 const GH_KEY = 'radar.ghToken';
-const macJob = { active: false, runId: null, step: '', error: '', url: '', macOnline: null };
+const DLG_TITLE = 'Atualizar preços';
+const job = { active: false, runs: [], phase: '', error: '', macOnline: null, pick: { cloud: true, mac: false } };
+const macRunning = () => job.active && job.runs.some((r) => r.wf === WF_MAC && !r.done);
 
 async function gh(path, opts = {}) {
   const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
@@ -472,29 +477,33 @@ async function macStatus() {
     const { runners } = await gh('/actions/runners');
     const r = runners.find((x) => x.labels.some((l) => l.name === 'radar'));
     return r ? r.status === 'online' : false;
-  } catch (e) { return e.status === 403 ? null : null; } // sem permissão de leitura → desconhecido
+  } catch { return null; } // sem permissão de leitura → desconhecido
 }
 
-function macStores() { return Object.entries(state.latest?.stores ?? {}).filter(([, s]) => s.onde === 'mac'); }
+const storesBy = (onde) => Object.entries(state.latest?.stores ?? {}).filter(([, s]) => (s.onde ?? 'nuvem') === onde);
+const namesOf = (list, fallback) => list.map(([, s]) => s.name).join(', ').replace(/, ([^,]*)$/, ' e $1') || fallback;
 
-async function openMac() {
-  $('#dlg-title').textContent = 'Buscar pelo Mac';
+/** Abre a janela. mac=true quando vem do ↻ da Pichau. */
+async function openRefresh({ cloud = true, mac = false } = {}) {
+  if (!job.active) job.pick = { cloud, mac };
+  $('#dlg-title').textContent = DLG_TITLE;
   dlg.showModal();
-  renderMac();
-  if (LS.get(GH_KEY, '') && !macJob.active) { macJob.macOnline = await macStatus(); renderMac(); }
+  renderRefresh();
+  if (LS.get(GH_KEY, '') && !job.active) { job.macOnline = await macStatus(); renderRefresh(); }
 }
+function openMac() { openRefresh({ cloud: false, mac: true }); }
 
-function renderMac() {
-  // Só desenha se a janela aberta for a do Mac (a busca continua em segundo plano).
-  if (!dlg.open || $('#dlg-title').textContent !== 'Buscar pelo Mac') return;
+function renderRefresh() {
+  // Só desenha se a janela aberta for a de atualizar (a busca continua em segundo plano).
+  if (!dlg.open || $('#dlg-title').textContent !== DLG_TITLE) return;
   const body = $('#dlg-body');
-  const names = macStores().map(([, s]) => s.name).join(' e ') || 'Pichau';
-  const token = LS.get(GH_KEY, '');
+  const cloudNames = namesOf(storesBy('nuvem'), 'lojas');
+  const macNames = namesOf(storesBy('mac'), 'Pichau');
 
-  if (!token) {
-    const create = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Radar — botão do painel')}&description=${encodeURIComponent('Permite ao painel do Radar pedir a busca pelo Mac')}&expires_in=366&actions=write&administration=read`;
+  if (!LS.get(GH_KEY, '')) {
+    const create = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Radar — botão do painel')}&description=${encodeURIComponent('Permite ao painel do Radar pedir uma atualização de preços')}&expires_in=366&actions=write&administration=read`;
     body.innerHTML = `
-      <p style="margin:0">A ${esc(names)} bloqueia os servidores do GitHub, então ela é buscada pelo <b style="color:var(--text)">seu Mac</b>, quando você pedir. Para este botão funcionar, conecte o painel ao GitHub uma vez:</p>
+      <p style="margin:0">Para atualizar os preços pelo painel, de onde você estiver, conecte o painel ao GitHub <b style="color:var(--text)">uma vez</b>:</p>
       <ol class="steps">
         <li>Abra <a href="${create}" target="_blank" rel="noopener">criar chave no GitHub</a></li>
         <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> → <code>${esc(REPO.split('/')[1])}</code></li>
@@ -509,7 +518,7 @@ function renderMac() {
       if (!v) return;
       e.currentTarget.disabled = true;
       LS.set(GH_KEY, v);
-      try { await gh(`/actions/workflows/${WF}`); macJob.macOnline = await macStatus(); renderMac(); }
+      try { await gh(`/actions/workflows/${WF_CLOUD}`); job.macOnline = await macStatus(); renderRefresh(); }
       catch (err) {
         LS.set(GH_KEY, '');
         e.currentTarget.disabled = false;
@@ -519,85 +528,113 @@ function renderMac() {
     return;
   }
 
-  const st = macStores()[0]?.[1];
-  const online = macJob.macOnline;
-  const macLine = online === true ? ['good', 'Mac ligado e pronto']
-    : online === false ? ['warn', 'Mac desligado ou dormindo']
-    : ['', 'Status do Mac indisponível'];
-  const last = st?.updatedAt ? `Última busca da ${esc(names)}: ${dayLabel(st.updatedAt).toLowerCase()} às ${hhmm(st.updatedAt)}` : `A ${esc(names)} ainda não foi buscada pelo Mac.`;
-
-  if (macJob.active || macJob.step === 'done' || macJob.error) {
-    const steps = [['sent', 'Pedido enviado'], ['queued', 'Esperando o Mac'], ['running', `Buscando na ${esc(names)}`], ['saving', 'Atualizando o painel'], ['done', 'Pronto']];
-    const idx = steps.findIndex(([k]) => k === macJob.step);
+  // ── em andamento / resultado
+  if (job.active || job.phase === 'done' || job.error) {
+    const label = { sent: 'pedido enviado', queued: 'na fila', running: 'buscando…', ok: 'pronto', fail: 'falhou', cancelled: 'cancelado' };
+    const rows = job.runs.map((r) => {
+      const cls = r.status === 'ok' ? 'done' : r.status === 'fail' || r.status === 'cancelled' ? '' : 'now';
+      const extra = r.wf === WF_MAC && r.status === 'queued' ? (job.macOnline === false ? ' — Mac desligado, espera ele ligar' : ' — esperando o Mac') : '';
+      return `<li class="${cls}"><span class="dot"></span>${esc(r.label)}: ${label[r.status]}${extra}</li>`;
+    });
+    rows.push(`<li class="${job.phase === 'done' ? 'done' : job.phase === 'saving' ? 'now' : ''}"><span class="dot"></span>Atualizar o painel</li>`);
+    const waitingMac = job.runs.some((r) => r.wf === WF_MAC && r.status === 'queued');
     body.innerHTML = `
-      <ul class="mac-steps">${steps.map(([k, t], i) => `<li class="${i < idx || macJob.step === 'done' ? 'done' : i === idx ? 'now' : ''}"><span class="dot"></span>${t}</li>`).join('')}</ul>
-      ${macJob.step === 'queued' && online === false ? `<div class="notice">O Mac parece desligado. O pedido fica na fila e roda quando ele ligar (até 24 h).</div>` : ''}
-      ${macJob.error ? `<div class="notice">${esc(macJob.error)}${macJob.url ? ` <a href="${esc(macJob.url)}" target="_blank" rel="noopener" style="color:inherit">Ver detalhes</a>` : ''}</div>` : ''}
+      <ul class="mac-steps">${rows.join('')}</ul>
+      ${job.phase === 'done' && !job.error ? `<div class="status"><span class="dot good"></span>Preços atualizados às ${hhmm(state.latest.updatedAt)}</div>` : ''}
+      ${job.error ? `<div class="notice">${job.error}</div>` : ''}
       <div class="row2">
-        ${macJob.active && macJob.step === 'queued' ? `<button class="btn ghost" id="mac-cancel" type="button">Cancelar pedido</button>` : ''}
-        ${macJob.active ? `<button class="btn ghost" id="mac-hide" type="button">Fechar (continua em segundo plano)</button>` : `<button class="btn primary" id="mac-ok" type="button">${macJob.error ? 'Voltar' : 'Ver preços'}</button>`}
+        ${job.active && waitingMac ? `<button class="btn ghost" id="rf-cancel" type="button">Cancelar o Mac</button>` : ''}
+        ${job.active ? `<button class="btn ghost" id="rf-hide" type="button">Fechar (continua sozinho)</button>` : `<button class="btn primary" id="rf-ok" type="button">${job.error ? 'Voltar' : 'Ver preços'}</button>`}
       </div>`;
-    $('#mac-hide')?.addEventListener('click', () => dlg.close());
-    $('#mac-ok')?.addEventListener('click', () => { const err = macJob.error; macJob.step = ''; macJob.error = ''; err ? renderMac() : dlg.close(); });
-    $('#mac-cancel')?.addEventListener('click', async () => {
-      try { await gh(`/actions/runs/${macJob.runId}/cancel`, { method: 'POST' }); } catch { /* já começou */ }
+    $('#rf-hide')?.addEventListener('click', () => dlg.close());
+    $('#rf-ok')?.addEventListener('click', () => { const err = job.error; job.phase = ''; job.error = ''; err ? renderRefresh() : dlg.close(); });
+    $('#rf-cancel')?.addEventListener('click', async () => {
+      const r = job.runs.find((x) => x.wf === WF_MAC);
+      if (r?.id) try { await gh(`/actions/runs/${r.id}/cancel`, { method: 'POST' }); } catch { /* já começou */ }
     });
     return;
   }
 
+  // ── escolha
+  const online = job.macOnline;
+  const macSt = storesBy('mac')[0]?.[1];
+  const macInfo = online === true ? 'Mac ligado' : online === false ? 'Mac desligado — o pedido espera na fila' : 'status do Mac indisponível';
+  const t = state.latest?.updatedAt;
   body.innerHTML = `
-    <div class="status"><span class="dot ${macLine[0]}"></span>${macLine[1]}</div>
-    <p style="margin:0">${last}</p>
-    <button class="btn primary" id="mac-go" type="button">${icon('refresh')}Buscar ${esc(names)} agora</button>
-    <small class="t3">Leva uns 2 minutos. ${online === false ? 'Com o Mac desligado, o pedido espera na fila até ele ligar.' : ''}</small>
+    <p style="margin:0">${t ? `Última atualização: ${dayLabel(t).toLowerCase()} às ${hhmm(t)}.` : ''} O robô busca de novo agora, sem esperar as 9h/19h.</p>
+    <label class="pick"><input type="checkbox" id="pk-cloud" ${job.pick.cloud ? 'checked' : ''}>
+      <span><b>${esc(cloudNames)}</b><small>Servidor do GitHub · uns 2 min</small></span></label>
+    <label class="pick"><input type="checkbox" id="pk-mac" ${job.pick.mac ? 'checked' : ''}>
+      <span><b>${esc(macNames)}</b><small><span class="dot ${online === true ? 'good' : online === false ? 'warn' : ''}"></span>Pelo seu Mac · ${macInfo}${macSt?.updatedAt ? ` · última ${dayLabel(macSt.updatedAt).toLowerCase()} às ${hhmm(macSt.updatedAt)}` : ''}</small></span></label>
+    <button class="btn primary" id="rf-go" type="button">${icon('refresh')}Atualizar agora</button>
     <button class="linkish" id="gh-forget" type="button">Desconectar este aparelho do GitHub</button>`;
-  $('#mac-go').onclick = startMac;
-  $('#gh-forget').onclick = () => { LS.set(GH_KEY, ''); renderMac(); };
+  const sync = () => { job.pick = { cloud: $('#pk-cloud').checked, mac: $('#pk-mac').checked }; $('#rf-go').disabled = !job.pick.cloud && !job.pick.mac; };
+  $('#pk-cloud').onchange = sync; $('#pk-mac').onchange = sync; sync();
+  $('#rf-go').onclick = startRefresh;
+  $('#gh-forget').onclick = () => { LS.set(GH_KEY, ''); renderRefresh(); };
 }
 
-async function startMac() {
-  const before = macStores()[0]?.[1]?.updatedAt ?? '';
+function paintBusy() {
+  $('#refresh-btn')?.classList.toggle('running', job.active);
+  if (state.latest) renderSide(product());
+}
+
+async function startRefresh() {
+  const before = state.latest?.updatedAt ?? '';
   const t0 = Date.now() - 5000;
-  Object.assign(macJob, { active: true, step: 'sent', error: '', url: '', runId: null });
-  renderMac(); render();
+  job.runs = [
+    ...(job.pick.cloud ? [{ wf: WF_CLOUD, label: 'Servidor', status: 'sent', id: null, done: false }] : []),
+    ...(job.pick.mac ? [{ wf: WF_MAC, label: namesOf(storesBy('mac'), 'Pichau') + ' pelo Mac', status: 'sent', id: null, done: false }] : []),
+  ];
+  Object.assign(job, { active: true, phase: 'runs', error: '' });
+  renderRefresh(); paintBusy();
   try {
-    await gh(`/actions/workflows/${WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
-    // acompanha a execução
-    for (let i = 0; i < 24 * 60 * 6 && macJob.active; i++) {
-      await new Promise((r) => setTimeout(r, i < 6 ? 3000 : 8000));
-      if (!macJob.runId) {
-        const { workflow_runs: runs } = await gh(`/actions/workflows/${WF}/runs?event=workflow_dispatch&per_page=5`);
-        const run = runs.find((r) => Date.parse(r.created_at) >= t0);
-        if (!run) continue;
-        macJob.runId = run.id; macJob.url = run.html_url;
+    for (const r of job.runs) await gh(`/actions/workflows/${r.wf}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+    // acompanha as execuções (o Mac pode ficar na fila por horas)
+    for (let i = 0; job.runs.some((r) => !r.done); i++) {
+      await new Promise((res) => setTimeout(res, i < 6 ? 3000 : 8000));
+      let changed = false;
+      for (const r of job.runs.filter((x) => !x.done)) {
+        if (!r.id) {
+          const { workflow_runs: runs } = await gh(`/actions/workflows/${r.wf}/runs?event=workflow_dispatch&per_page=5`);
+          const run = runs.find((x) => Date.parse(x.created_at) >= t0);
+          if (!run) continue;
+          r.id = run.id; r.url = run.html_url;
+        }
+        const run = await gh(`/actions/runs/${r.id}`);
+        const st = run.status === 'completed'
+          ? (run.conclusion === 'success' ? 'ok' : run.conclusion === 'cancelled' ? 'cancelled' : 'fail')
+          : run.status === 'in_progress' ? 'running' : 'queued';
+        if (st !== r.status) {
+          r.status = st; changed = true;
+          r.done = ['ok', 'fail', 'cancelled'].includes(st);
+          if (r.wf === WF_MAC && st === 'queued') job.macOnline = await macStatus();
+        }
       }
-      const run = await gh(`/actions/runs/${macJob.runId}`);
-      if (run.status === 'completed') {
-        if (run.conclusion !== 'success') throw Object.assign(new Error(run.conclusion === 'cancelled' ? 'Pedido cancelado.' : 'A busca falhou no Mac.'), { url: run.html_url });
-        break;
-      }
-      const next = run.status === 'in_progress' ? 'running' : 'queued';
-      if (next !== macJob.step) { macJob.step = next; if (next === 'queued') macJob.macOnline = await macStatus(); renderMac(); }
+      if (changed) renderRefresh();
     }
+    const failed = job.runs.filter((r) => r.status === 'fail');
+    if (failed.length) job.error = failed.map((r) => `${esc(r.label)} falhou. <a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:inherit">Ver detalhes</a>`).join('<br>');
     // espera o GitHub Pages publicar os dados novos
-    macJob.step = 'saving'; renderMac();
-    for (let i = 0; i < 30; i++) {
-      await new Promise((r) => setTimeout(r, 6000));
-      const latest = await getJSON('data/latest.json').catch(() => null);
-      const after = Object.values(latest?.stores ?? {}).find((s) => s.onde === 'mac')?.updatedAt ?? '';
-      if (after && after !== before) { await loadData(); break; }
+    if (job.runs.some((r) => r.status === 'ok')) {
+      job.phase = 'saving'; renderRefresh();
+      for (let i = 0; i < 30; i++) {
+        await new Promise((res) => setTimeout(res, 6000));
+        const latest = await getJSON('data/latest.json').catch(() => null);
+        if (latest?.updatedAt && latest.updatedAt !== before) { await loadData(); break; }
+      }
     }
-    macJob.step = 'done';
+    job.phase = 'done';
   } catch (err) {
-    macJob.error = err.status === 401 ? 'A chave do GitHub expirou ou foi revogada. Conecte de novo.' : err.message;
-    macJob.url = err.url || macJob.url;
+    job.error = err.status === 401 ? 'A chave do GitHub expirou ou foi revogada. Conecte de novo.' : esc(err.message);
     if (err.status === 401) LS.set(GH_KEY, '');
   } finally {
-    macJob.active = false;
-    if (state.latest) render();
-    renderMac();
+    job.active = false;
+    paintBusy();
+    renderRefresh();
   }
 }
+$('#refresh-btn').onclick = () => openRefresh();
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
