@@ -1,14 +1,6 @@
 {
-  "updatedAt": "2026-12-07T02:50:22.332Z",
+  "updatedAt": "2026-12-07T02:54:05.648Z",
   "stores": {
-    "pichau": {
-      "name": "Pichau",
-      "ok": true,
-      "found": 16,
-      "kept": 11,
-      "onde": "mac",
-      "updatedAt": "2026-12-07T02:49:42.687Z"
-    },
     "kabum": {
       "name": "Kabum",
       "ok": true,
@@ -32,6 +24,14 @@
       "kept": 5,
       "onde": "nuvem",
       "updatedAt": "2026-12-07T02:50:22.332Z"
+    },
+    "pichau": {
+      "name": "Pichau",
+      "ok": true,
+      "found": 15,
+      "kept": 11,
+      "onde": "mac",
+      "updatedAt": "2026-12-07T02:54:05.648Z"
     }
   },
   "products": [
@@ -45,7 +45,7 @@
         "brand": "ASUS",
         "price": 4399.99,
         "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-16gb-gddr6-128-bit-dual-rx9060xt-16g",
-        "seenAt": "2026-12-07T02:49:42.687Z"
+        "seenAt": "2026-12-07T02:54:05.648Z"
       },
       "byBrand": [
         {
@@ -55,7 +55,7 @@
           "brand": "ASUS",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-16gb-gddr6-128-bit-dual-rx9060xt-16g",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -64,7 +64,7 @@
           "brand": "PowerColor",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-white-16gb-gddr6-128-bit-rx9060xt-16g-a-white",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -73,7 +73,7 @@
           "brand": "XFX",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-swift-gaming-edition-oc-16gb-gddr6-128-bit-rx-96tsw16bq",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -82,7 +82,7 @@
           "brand": "ASRock",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-asrock-radeon-rx-9060-xt-challenger-oc-16gb-gddr6-128-bit-90-ga5qzz-00uanz",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -91,7 +91,7 @@
           "brand": "Sapphire",
           "price": 4599.99,
           "url": "https://www.pichau.com.br/placa-de-video-sapphire-radeon-rx-9060-xt-pulse-16gb-gddr6-128-bit-11350-03-20g",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -100,7 +100,7 @@
           "brand": "Gigabyte",
           "price": 4899.99,
           "url": "https://www.pichau.com.br/placa-de-video-gigabyte-radeon-rx-9060-xt-gaming-16gb-gddr6-128-bit-gv-r9060xtgaming-16gd",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         }
       ],
       "offers": [
@@ -111,7 +111,7 @@
           "brand": "ASUS",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-16gb-gddr6-128-bit-dual-rx9060xt-16g",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -120,7 +120,7 @@
           "brand": "PowerColor",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-white-16gb-gddr6-128-bit-rx9060xt-16g-a-white",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -129,7 +129,7 @@
           "brand": "XFX",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-swift-gaming-edition-oc-16gb-gddr6-128-bit-rx-96tsw16bq",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -138,7 +138,7 @@
           "brand": "ASRock",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-asrock-radeon-rx-9060-xt-challenger-oc-16gb-gddr6-128-bit-90-ga5qzz-00uanz",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -147,7 +147,7 @@
           "brand": "PowerColor",
           "price": 4499.99,
           "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-16gb-gddr6-128-bit-rx9060xt-16g-a-nac",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -156,16 +156,7 @@
           "brand": "XFX",
           "price": 4559.99,
           "url": "https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-triple-fan-oc-white-16gb-gddr6-128-bit-rx-96ts316w7",
-          "seenAt": "2026-12-07T02:49:42.687Z"
-        },
-        {
-          "store": "pichau",
-          "storeName": "Pichau",
-          "title": "Placa de Video Asus Radeon RX 9060 XT Dual White, 16GB, GDDR6, 128-bit, DUAL-RX9060XT-16G-WHITE",
-          "brand": "ASUS",
-          "price": 4599.99,
-          "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-white-16gb-gddr6-128-bit-dual-rx9060xt-16g-white",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -174,7 +165,16 @@
           "brand": "Sapphire",
           "price": 4599.99,
           "url": "https://www.pichau.com.br/placa-de-video-sapphire-radeon-rx-9060-xt-pulse-16gb-gddr6-128-bit-11350-03-20g",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
+        },
+        {
+          "store": "pichau",
+          "storeName": "Pichau",
+          "title": "Placa de Video Asus Radeon RX 9060 XT Dual White, 16GB, GDDR6, 128-bit, DUAL-RX9060XT-16G-WHITE",
+          "brand": "ASUS",
+          "price": 4599.99,
+          "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-white-16gb-gddr6-128-bit-dual-rx9060xt-16g-white",
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -183,7 +183,7 @@
           "brand": "XFX",
           "price": 4599.99,
           "url": "https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-swift-triple-fan-oc-16gb-gddr6-128-bit-rx-96ts316b7",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "pichau",
@@ -192,7 +192,7 @@
           "brand": "ASUS",
           "price": 4599.99,
           "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-prime-oc-edition-16gb-gddr6-128-bit-prime-rx9060xt-o16g",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "amazon",
@@ -210,7 +210,7 @@
           "brand": "Gigabyte",
           "price": 4899.99,
           "url": "https://www.pichau.com.br/placa-de-video-gigabyte-radeon-rx-9060-xt-gaming-16gb-gddr6-128-bit-gv-r9060xtgaming-16gd",
-          "seenAt": "2026-12-07T02:49:42.687Z"
+          "seenAt": "2026-12-07T02:54:05.648Z"
         },
         {
           "store": "amazon",
