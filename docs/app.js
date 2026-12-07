@@ -95,13 +95,31 @@ function renderSide(p) {
     </button></li>`).join('');
 
   const stores = Object.entries(state.latest.stores ?? {});
-  $('#stores-side').innerHTML = stores.map(([id, s]) => `
-    <div class="store-row" title="${s.ok ? `${s.found} anúncios lidos, ${s.kept} da placa` : esc(s.error)}">
+  const running = Boolean(macJob.active);
+  $('#stores-side').innerHTML = stores.map(([id, s]) => {
+    const mac = s.onde === 'mac';
+    const val = mac ? macAge(s) : s.ok ? s.kept : 'falhou';
+    const tip = mac ? `Buscada pelo Mac, a pedido. ${s.updatedAt ? `Última busca: ${new Date(s.updatedAt).toLocaleString('pt-BR')}` : 'Ainda não buscada'}` : s.ok ? `${s.found} anúncios lidos, ${s.kept} da placa` : s.error;
+    return `
+    <div class="store-row" title="${esc(tip)}">
       <span class="l">${storeLogo(id, s.name)}<span>${esc(s.name)}</span></span>
-      <span class="mono ${s.ok ? 't3' : 'warn'}" style="font-size:12px">${s.ok ? s.kept : 'falhou'}</span>
-    </div>`).join('');
-  $('#stores-mobile').innerHTML = stores.map(([id, s]) =>
-    `<span class="chip">${storeLogo(id, s.name)}${esc(s.name)} <span class="mono ${s.ok ? 't3' : 'warn'}">${s.ok ? s.kept : 'falhou'}</span></span>`).join('');
+      <span class="r"><span class="mono ${s.ok ? 't3' : 'warn'}" style="font-size:12px">${esc(val)}</span>${mac ? `<button class="mac-btn ${running ? 'running' : ''}" type="button" data-mac aria-label="Buscar ${esc(s.name)} pelo Mac">${icon('refresh')}</button>` : ''}</span>
+    </div>`;
+  }).join('');
+  $('#stores-mobile').innerHTML = stores.map(([id, s]) => s.onde === 'mac'
+    ? `<button class="chip ${running ? 'running' : ''}" type="button" data-mac>${storeLogo(id, s.name)}${esc(s.name)} <span class="mono ${s.ok ? 't3' : 'warn'}">${esc(macAge(s))}</span>${icon('refresh')}</button>`
+    : `<span class="chip">${storeLogo(id, s.name)}${esc(s.name)} <span class="mono ${s.ok ? 't3' : 'warn'}">${s.ok ? s.kept : 'falhou'}</span></span>`).join('');
+  for (const b of document.querySelectorAll('[data-mac]')) b.onclick = openMac;
+}
+
+/** "há 3 h" / "ontem" / "—" para lojas buscadas pelo Mac. */
+function macAge(s) {
+  if (!s.ok) return 'falhou';
+  if (!s.updatedAt) return '—';
+  const h = (Date.now() - Date.parse(s.updatedAt)) / 36e5;
+  if (h < 1) return 'agora';
+  if (h < 24) return `há ${Math.floor(h)} h`;
+  return `há ${Math.floor(h / 24)} d`;
 }
 
 function renderTop(p) {
@@ -312,7 +330,7 @@ function renderFeed(p) {
   const events = [];
   // falhas da última busca aparecem no topo
   for (const [id, st] of Object.entries(state.latest.stores ?? {})) {
-    if (!st.ok) events.push({ t: state.latest.updatedAt, kind: 'line', node: 'warn', ic: 'alert', html: `${storeLogo(id, st.name)}<span>${esc(st.name)} falhou na busca</span>` });
+    if (!st.ok && st.onde !== 'mac') events.push({ t: state.latest.updatedAt, kind: 'line', node: 'warn', ic: 'alert', html: `${storeLogo(id, st.name)}<span>${esc(st.name)} falhou na busca</span>` });
   }
   for (let i = s.length - 1; i >= 0; i--) {
     const q = s[i], prev = s[i - 1];
@@ -421,6 +439,165 @@ $('#bell-btn').onclick = () => {
   dlg.showModal();
 };
 $('#device-btn').onclick = () => { $('#dlg-title').textContent = 'Avisos no celular'; renderNotify(); dlg.showModal(); };
+
+// ───────────────────────── buscar pelo Mac (Pichau) ─────────────────────────
+// O botão pede ao GitHub para rodar a tarefa "Pichau pelo Mac", que executa no
+// Mac de casa (a Pichau bloqueia os servidores do GitHub). Precisa de uma chave
+// do GitHub com permissão só para rodar o robô; ela fica salva só neste aparelho.
+const REPO = (() => {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const r = location.pathname.split('/').filter(Boolean)[0];
+  return m && r ? `${m[1]}/${r}` : 'victorfstedesco/radar';
+})();
+const WF = 'pichau-mac.yml';
+const GH_KEY = 'radar.ghToken';
+const macJob = { active: false, runId: null, step: '', error: '', url: '', macOnline: null };
+
+async function gh(path, opts = {}) {
+  const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+    ...opts,
+    headers: {
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      Authorization: `Bearer ${LS.get(GH_KEY, '')}`,
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+  });
+  if (!res.ok) { const e = new Error(`GitHub respondeu ${res.status}`); e.status = res.status; throw e; }
+  return res.status === 204 ? null : res.json();
+}
+
+async function macStatus() {
+  try {
+    const { runners } = await gh('/actions/runners');
+    const r = runners.find((x) => x.labels.some((l) => l.name === 'radar'));
+    return r ? r.status === 'online' : false;
+  } catch (e) { return e.status === 403 ? null : null; } // sem permissão de leitura → desconhecido
+}
+
+function macStores() { return Object.entries(state.latest?.stores ?? {}).filter(([, s]) => s.onde === 'mac'); }
+
+async function openMac() {
+  $('#dlg-title').textContent = 'Buscar pelo Mac';
+  dlg.showModal();
+  renderMac();
+  if (LS.get(GH_KEY, '') && !macJob.active) { macJob.macOnline = await macStatus(); renderMac(); }
+}
+
+function renderMac() {
+  // Só desenha se a janela aberta for a do Mac (a busca continua em segundo plano).
+  if (!dlg.open || $('#dlg-title').textContent !== 'Buscar pelo Mac') return;
+  const body = $('#dlg-body');
+  const names = macStores().map(([, s]) => s.name).join(' e ') || 'Pichau';
+  const token = LS.get(GH_KEY, '');
+
+  if (!token) {
+    const create = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Radar — botão do painel')}&description=${encodeURIComponent('Permite ao painel do Radar pedir a busca pelo Mac')}&expires_in=366&actions=write&administration=read`;
+    body.innerHTML = `
+      <p style="margin:0">A ${esc(names)} bloqueia os servidores do GitHub, então ela é buscada pelo <b style="color:var(--text)">seu Mac</b>, quando você pedir. Para este botão funcionar, conecte o painel ao GitHub uma vez:</p>
+      <ol class="steps">
+        <li>Abra <a href="${create}" target="_blank" rel="noopener">criar chave no GitHub</a></li>
+        <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> → <code>${esc(REPO.split('/')[1])}</code></li>
+        <li>Em <b>Permissions</b>: <code>Actions</code> = Read and write e <code>Administration</code> = Read-only (para mostrar se o Mac está ligado)</li>
+        <li>Clique em <b>Generate token</b>, copie e cole aqui:</li>
+      </ol>
+      <input class="field" id="gh-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+      <button class="btn primary" id="gh-save" type="button">Conectar</button>
+      <small class="t3">A chave fica salva só neste aparelho e só consegue rodar o robô deste repositório.</small>`;
+    $('#gh-save').onclick = async (e) => {
+      const v = $('#gh-token').value.trim();
+      if (!v) return;
+      e.currentTarget.disabled = true;
+      LS.set(GH_KEY, v);
+      try { await gh(`/actions/workflows/${WF}`); macJob.macOnline = await macStatus(); renderMac(); }
+      catch (err) {
+        LS.set(GH_KEY, '');
+        e.currentTarget.disabled = false;
+        body.insertAdjacentHTML('beforeend', `<div class="notice">${err.status === 401 ? 'Chave inválida.' : err.status === 403 || err.status === 404 ? 'A chave não tem acesso ao repositório ou à permissão Actions.' : esc(err.message)} Confira os passos e tente de novo.</div>`);
+      }
+    };
+    return;
+  }
+
+  const st = macStores()[0]?.[1];
+  const online = macJob.macOnline;
+  const macLine = online === true ? ['good', 'Mac ligado e pronto']
+    : online === false ? ['warn', 'Mac desligado ou dormindo']
+    : ['', 'Status do Mac indisponível'];
+  const last = st?.updatedAt ? `Última busca da ${esc(names)}: ${dayLabel(st.updatedAt).toLowerCase()} às ${hhmm(st.updatedAt)}` : `A ${esc(names)} ainda não foi buscada pelo Mac.`;
+
+  if (macJob.active || macJob.step === 'done' || macJob.error) {
+    const steps = [['sent', 'Pedido enviado'], ['queued', 'Esperando o Mac'], ['running', `Buscando na ${esc(names)}`], ['saving', 'Atualizando o painel'], ['done', 'Pronto']];
+    const idx = steps.findIndex(([k]) => k === macJob.step);
+    body.innerHTML = `
+      <ul class="mac-steps">${steps.map(([k, t], i) => `<li class="${i < idx || macJob.step === 'done' ? 'done' : i === idx ? 'now' : ''}"><span class="dot"></span>${t}</li>`).join('')}</ul>
+      ${macJob.step === 'queued' && online === false ? `<div class="notice">O Mac parece desligado. O pedido fica na fila e roda quando ele ligar (até 24 h).</div>` : ''}
+      ${macJob.error ? `<div class="notice">${esc(macJob.error)}${macJob.url ? ` <a href="${esc(macJob.url)}" target="_blank" rel="noopener" style="color:inherit">Ver detalhes</a>` : ''}</div>` : ''}
+      <div class="row2">
+        ${macJob.active && macJob.step === 'queued' ? `<button class="btn ghost" id="mac-cancel" type="button">Cancelar pedido</button>` : ''}
+        ${macJob.active ? `<button class="btn ghost" id="mac-hide" type="button">Fechar (continua em segundo plano)</button>` : `<button class="btn primary" id="mac-ok" type="button">${macJob.error ? 'Voltar' : 'Ver preços'}</button>`}
+      </div>`;
+    $('#mac-hide')?.addEventListener('click', () => dlg.close());
+    $('#mac-ok')?.addEventListener('click', () => { const err = macJob.error; macJob.step = ''; macJob.error = ''; err ? renderMac() : dlg.close(); });
+    $('#mac-cancel')?.addEventListener('click', async () => {
+      try { await gh(`/actions/runs/${macJob.runId}/cancel`, { method: 'POST' }); } catch { /* já começou */ }
+    });
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="status"><span class="dot ${macLine[0]}"></span>${macLine[1]}</div>
+    <p style="margin:0">${last}</p>
+    <button class="btn primary" id="mac-go" type="button">${icon('refresh')}Buscar ${esc(names)} agora</button>
+    <small class="t3">Leva uns 2 minutos. ${online === false ? 'Com o Mac desligado, o pedido espera na fila até ele ligar.' : ''}</small>
+    <button class="linkish" id="gh-forget" type="button">Desconectar este aparelho do GitHub</button>`;
+  $('#mac-go').onclick = startMac;
+  $('#gh-forget').onclick = () => { LS.set(GH_KEY, ''); renderMac(); };
+}
+
+async function startMac() {
+  const before = macStores()[0]?.[1]?.updatedAt ?? '';
+  const t0 = Date.now() - 5000;
+  Object.assign(macJob, { active: true, step: 'sent', error: '', url: '', runId: null });
+  renderMac(); render();
+  try {
+    await gh(`/actions/workflows/${WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+    // acompanha a execução
+    for (let i = 0; i < 24 * 60 * 6 && macJob.active; i++) {
+      await new Promise((r) => setTimeout(r, i < 6 ? 3000 : 8000));
+      if (!macJob.runId) {
+        const { workflow_runs: runs } = await gh(`/actions/workflows/${WF}/runs?event=workflow_dispatch&per_page=5`);
+        const run = runs.find((r) => Date.parse(r.created_at) >= t0);
+        if (!run) continue;
+        macJob.runId = run.id; macJob.url = run.html_url;
+      }
+      const run = await gh(`/actions/runs/${macJob.runId}`);
+      if (run.status === 'completed') {
+        if (run.conclusion !== 'success') throw Object.assign(new Error(run.conclusion === 'cancelled' ? 'Pedido cancelado.' : 'A busca falhou no Mac.'), { url: run.html_url });
+        break;
+      }
+      const next = run.status === 'in_progress' ? 'running' : 'queued';
+      if (next !== macJob.step) { macJob.step = next; if (next === 'queued') macJob.macOnline = await macStatus(); renderMac(); }
+    }
+    // espera o GitHub Pages publicar os dados novos
+    macJob.step = 'saving'; renderMac();
+    for (let i = 0; i < 30; i++) {
+      await new Promise((r) => setTimeout(r, 6000));
+      const latest = await getJSON('data/latest.json').catch(() => null);
+      const after = Object.values(latest?.stores ?? {}).find((s) => s.onde === 'mac')?.updatedAt ?? '';
+      if (after && after !== before) { await loadData(); break; }
+    }
+    macJob.step = 'done';
+  } catch (err) {
+    macJob.error = err.status === 401 ? 'A chave do GitHub expirou ou foi revogada. Conecte de novo.' : err.message;
+    macJob.url = err.url || macJob.url;
+    if (err.status === 401) LS.set(GH_KEY, '');
+  } finally {
+    macJob.active = false;
+    if (state.latest) render();
+    renderMac();
+  }
+}
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
