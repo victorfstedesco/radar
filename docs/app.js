@@ -54,6 +54,18 @@ state.days = LS.get('radar.days', 30);
 
 const product = () => state.latest?.products.find((p) => p.id === state.productId) ?? state.latest?.products[0];
 const series = (p) => (state.history[p.id] ?? []).slice().sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+// Cor de cada loja no gráfico e na timeline.
+const STORE_COLOR = { kabum: '#4C8DFF', terabyte: '#A78BFA', amazon: '#FFB547', pichau: '#FF6B7A' };
+const storeColor = (id) => STORE_COLOR[id] ?? '#7A7E88';
+/** Menor preço por loja num registro (registros antigos só têm a loja do menor preço). */
+const pointStores = (q) => q?.stores ?? (q?.store && q.min != null ? { [q.store]: { min: q.min, brand: q.brand } } : {});
+/** Mudanças por loja entre dois registros: [{ id, d }] (d = null → loja nova). */
+function storeChanges(q, prev) {
+  if (!q?.stores || !prev?.stores) return [];
+  return Object.entries(q.stores).map(([id, v]) => ({ id, d: prev.stores[id] ? v.min - prev.stores[id].min : null }))
+    .filter((c) => c.d == null || Math.abs(c.d) >= 0.5);
+}
+const signed = (d) => `<span class="${d < 0 ? 'good' : 'bad'}">${d < 0 ? '−' : '+'}${brlShort(Math.abs(d))}</span>`;
 const storeName = (id) => state.latest?.stores?.[id]?.name ?? (id ? id[0].toUpperCase() + id.slice(1) : '');
 
 // Alvo: salvo neste aparelho. O service worker também lê, para marcar os avisos com 🎯.
@@ -181,6 +193,7 @@ function renderHero(p) {
       <div class="where">${storeLogo(b.store, b.storeName)}<span>${esc(shortTitle(b, p.name))} na ${esc(b.storeName)}</span>
         ${ties.length ? `<small>· empatado com ${ties.length} ${ties.length === 1 ? 'oferta' : 'ofertas'}</small>` : ''}
         ${b.stale ? `<small class="warn">· preço anterior</small>` : ''}${couponHTML(b.coupon)}</div>
+      ${otherCouponsHTML(p, b)}
       <div class="verdict ${v[0]}">${icon(v[1])}${v[2]}</div>
       <div class="actions">
         <a class="btn primary" href="${esc(b.url)}" target="_blank" rel="noopener">Ver oferta na ${esc(b.storeName)} ${icon('arrow')}</a>
@@ -192,11 +205,23 @@ function renderHero(p) {
   const set = $('#ctx-set-target'); if (set) set.onclick = openTarget;
 }
 
+/** Cupons anunciados em outras ofertas (o mais barato de cada loja), para não ficarem escondidos. */
+function otherCouponsHTML(p, b) {
+  const seen = new Set();
+  const list = (p.offers ?? []).filter((o) => o.coupon && o !== b && !seen.has(o.store) && seen.add(o.store));
+  if (!list.length) return '';
+  return `<div class="cupons">${list.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener" title="${esc(o.title)}">${storeLogo(o.store, o.storeName)}<span>${esc(o.storeName)} <b class="mono">${brlShort(o.price)}</b></span>${couponHTML(o.coupon)}</a>`).join('')}</div>`;
+}
+
 function contextHTML(p, b, prev, min90, target) {
   let delta = `<div class="v t3">—</div>`;
   if (b && prev) {
     const d = b.price - prev.min;
-    delta = Math.abs(d) < 0.5 ? `<div class="v t2">sem mudança</div>` : `<div class="v ${d < 0 ? 'good' : 'bad'}">${d < 0 ? '−' : '+'}${brlShort(Math.abs(d))}</div>`;
+    delta = Math.abs(d) < 0.5 ? `<div class="v t2">${prev.stores ? 'menor preço igual' : 'sem mudança'}</div>` : `<div class="v ${d < 0 ? 'good' : 'bad'}">${d < 0 ? '−' : '+'}${brlShort(Math.abs(d))}</div>`;
+    const last = series(p).filter((x) => x.min != null).at(-1);
+    const ch = storeChanges(last, prev).filter((c) => c.d != null);
+    if (ch.length) delta += `<div class="moves">${ch.map((c) => `<span>${storeLogo(c.id, storeName(c.id))}${signed(c.d)}</span>`).join('')}</div>`;
+    else if (prev.stores) delta += `<div class="moves t3">nenhuma loja mudou</div>`;
   }
   let tgt;
   if (!target) tgt = `<div class="k">Alvo</div><div class="v"><button class="link" id="ctx-set-target" type="button" style="font-size:15px">Definir alvo ${icon('chev')}</button></div>`;
@@ -224,14 +249,19 @@ function renderChart(p) {
   const all = series(p).filter((x) => Date.parse(x.t) >= from);
   const pts = all.filter((x) => x.min != null).map((x) => ({ t: Date.parse(x.t), v: x.min }));
   if (pts.length < 2) {
+    $('#chart-legend').innerHTML = '';
     el.innerHTML = `<div class="empty">${pts.length ? `1ª leitura: <b class="mono" style="color:var(--text)">${brl(pts[0].v)}</b> em ${ddmm(pts[0].t)}.<br>` : ''}O gráfico aparece a partir da 2ª busca.</div>`;
     return;
   }
   const W = el.clientWidth || 640, H = 240, padL = 56, padR = 8, padT = 16, padB = 32;
   const t0 = Date.parse(all[0].t), t1 = Date.parse(all.at(-1).t);
   const vmin = Math.min(...pts.map((x) => x.v)), vmax = Math.max(...pts.map((x) => x.v));
+  // Linhas finas de cada loja (só nos registros que guardam o preço por loja).
+  const lines = {};
+  for (const q of all) for (const [id, v] of Object.entries(q.stores ?? {})) (lines[id] ??= []).push({ t: Date.parse(q.t), v: v.min });
+  const storeVals = Object.values(lines).flat().map((q) => q.v);
   const target = targetFor(p);
-  let lo = vmin, hi = vmax;
+  let lo = vmin, hi = Math.max(vmax, ...storeVals);
   if (target > 0 && target >= vmin * 0.85) lo = Math.min(lo, target);
   const span = Math.max(hi - lo, hi * 0.04);
   lo = Math.floor((lo - span * 0.18) / 100) * 100; hi = Math.ceil((hi + span * 0.12) / 100) * 100;
@@ -269,6 +299,7 @@ function renderChart(p) {
       ${xt.map((t, i) => `<text class="axis" x="${x(t)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === 3 ? 'end' : 'middle'}">${i === 3 ? 'hoje' : ddmm(t)}</text>`).join('')}
       ${target > 0 && target >= lo && target <= hi ? `<line class="target-line" x1="${padL}" x2="${W - padR}" y1="${y(target)}" y2="${y(target)}"/><text class="target-lbl" x="${padL + 8}" y="${y(target) - 8}">alvo ${brlShort(target)}</text>` : ''}
       <path d="${area}" fill="url(#pa)"/>
+      ${Object.entries(lines).map(([id, l]) => `<path class="sline" d="${l.map((q, i) => `${i ? 'L' : 'M'}${x(q.t).toFixed(1)},${y(q.v).toFixed(1)}`).join('')}" stroke="${storeColor(id)}"/>${`<circle cx="${x(l.at(-1).t).toFixed(1)}" cy="${y(l.at(-1).v).toFixed(1)}" r="3" fill="${storeColor(id)}"/>`}`).join('')}
       <path d="${gaps}" fill="none" stroke="#7A7E88" stroke-width="1.5" stroke-dasharray="3 4"/>
       <path d="${d}" fill="none" stroke="url(#pg)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
       ${minPt !== last ? `<circle cx="${x(minPt.t)}" cy="${y(minPt.v)}" r="4" fill="#34D399" stroke="#111215" stroke-width="2"/>` : ''}
@@ -276,7 +307,10 @@ function renderChart(p) {
       <circle id="mk" cx="${x(last.t)}" cy="${y(last.v)}" r="5" fill="${colorAt(tOf(last.v))}" stroke="#111215" stroke-width="2.5"/>
     </svg>
     ${minPt !== last ? `<span class="tag min" id="tag-min">mín ${brlShort(minPt.v)} · ${ddmm(minPt.t)}</span>` : ''}
-    <div class="tip" id="tip"><small></small><b></b></div>`;
+    <div class="tip" id="tip"><small></small><b></b><ul></ul></div>`;
+  const legend = $('#chart-legend');
+  const ids = Object.keys(lines);
+  legend.innerHTML = `<span class="lg-min"><i></i>menor preço</span>${ids.map((id) => `<span><i style="background:${storeColor(id)}"></i>${esc(storeName(id))}</span>`).join('')}`;
 
   const svg = el.querySelector('svg'), tip = $('#tip'), cross = $('#cross'), mk = $('#mk');
   const scale = () => svg.getBoundingClientRect().width / W;
@@ -285,6 +319,9 @@ function renderChart(p) {
     const k = scale(), px = x(q.t) * k, py = y(q.v) * k;
     tip.querySelector('small').textContent = isNow ? `hoje · ${hhmm(q.t)}` : `${ddmm(q.t)} · ${hhmm(q.t)}`;
     tip.querySelector('b').textContent = brl(q.v);
+    const at = all.find((a) => Date.parse(a.t) === q.t);
+    tip.querySelector('ul').innerHTML = Object.entries(at?.stores ?? {}).sort((a, b) => a[1].min - b[1].min)
+      .map(([id, v]) => `<li><i style="background:${storeColor(id)}"></i>${esc(storeName(id))}<span>${brlShort(v.min)}</span></li>`).join('');
     const tw = tip.offsetWidth, th = tip.offsetHeight, below = py + 14 + th < (H - padB) * k;
     tip.style.left = `${Math.max(0, Math.min(px - tw - 12, svg.clientWidth - tw))}px`;
     tip.style.top = `${below ? py + 14 : py - th - 14}px`;
@@ -343,8 +380,26 @@ function renderFeed(p) {
     else if (prev.min == null) [delta, node, ic] = ['<span class="cyan">reposição</span>', 'cyan', 'box'];
     else {
       const d = q.min - prev.min;
-      if (Math.abs(d) < 0.5) { events.push({ t: q.t, kind: 'line', node: '', ic: 'equal', html: `<span>Sem mudança às</span><span class="mono" style="color:var(--text)">${hhmm(q.t)}</span>` }); continue; }
-      [delta, node, ic] = d < 0 ? [`<span class="good">−${brlShort(-d)}</span>`, 'good', 'down'] : [`<span class="bad">+${brlShort(d)}</span>`, 'bad', 'up'];
+      if (Math.abs(d) < 0.5 && !q.stores) { events.push({ t: q.t, kind: 'line', node: '', ic: 'equal', html: `<span>Sem mudança às</span><span class="mono" style="color:var(--text)">${hhmm(q.t)}</span>` }); continue; }
+      if (Math.abs(d) < 0.5) [delta, node, ic] = [storeChanges(q, prev).length ? '<span class="t2">lojas mudaram</span>' : '<span class="t3">igual</span>', '', 'equal'];
+      else [delta, node, ic] = d < 0 ? [`<span class="good">−${brlShort(-d)}</span>`, 'good', 'down'] : [`<span class="bad">+${brlShort(d)}</span>`, 'bad', 'up'];
+    }
+    if (q.stores) {
+      // Busca com o preço de cada loja: todas aparecem, com o que mudou.
+      const rows = Object.entries(q.stores).sort((a, b2) => a[1].min - b2[1].min);
+      const prevS = prev?.stores ?? {};
+      events.push({ t: q.t, kind: 'card', node, ic, html: `
+        <div class="stack"><div class="pc">
+          <div class="h"><span class="l">${storeLogo(q.store, storeName(q.store))}${esc(storeName(q.store))} <span class="mono t3">${hhmm(q.t)}${q.onde === 'mac' ? ' · Mac' : ''}</span></span><span class="mono">${delta}</span></div>
+          <div class="v">${brl(q.min)}</div>
+          <ul class="rows">${rows.slice(1).map(([id, v]) => {
+            const pv = prevS[id], dd = pv ? v.min - pv.min : null;
+            const tag = !prev?.stores ? '' : !pv ? '<span class="t3">novo</span>' : Math.abs(dd) < 0.5 ? '<span class="t3">=</span>' : signed(dd);
+            return `<li><span class="l"><i style="background:${storeColor(id)}"></i>${esc(storeName(id))}${v.coupon ? ` ${icon('tag', 'i cup')}` : ''}</span><span class="mono">${brlShort(v.min)}</span><span class="mono d">${tag}</span></li>`;
+          }).join('')}</ul>
+          ${who ? `<small>${who}</small>` : ''}
+        </div></div>` });
+      continue;
     }
     events.push({ t: q.t, kind: 'card', node, ic, html: `
       <div class="stack"><div class="pc">

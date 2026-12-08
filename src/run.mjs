@@ -124,15 +124,16 @@ async function main() {
     // Histórico
     const series = (history[product.id] ??= []);
     const prevPoint = series.at(-1);
-    const point = { t: now, min: best?.price ?? null, store: best?.store ?? null, brand: best?.brand ?? null, count: dedup.length };
-    // Sem mudança em relação aos 2 últimos registros → só estende o último
-    // (o gráfico continua até agora, mas o histórico não lota de "sem mudança").
-    const same = (a, b) => a && b && a.min === b.min;
-    if (same(point, prevPoint) && same(prevPoint, series.at(-2))) {
-      Object.assign(prevPoint, { t: now, count: point.count, checks: (prevPoint.checks ?? 1) + 1 });
-    } else {
-      series.push(point);
+    // Menor preço de cada loja nesta busca (a timeline e o gráfico mostram todas).
+    const perStore = {};
+    for (const o of dedup) {
+      if (perStore[o.store]) continue;
+      perStore[o.store] = { min: o.price, brand: o.brand, ...(o.stale && { stale: true }) };
     }
+    for (const o of dedup) if (o.coupon && perStore[o.store] && !perStore[o.store].coupon) perStore[o.store].coupon = o.coupon.code || o.coupon.text;
+    const point = { t: now, min: best?.price ?? null, store: best?.store ?? null, brand: best?.brand ?? null, count: dedup.length, stores: perStore, onde };
+    // Atualização é manual (poucas por dia): cada busca vira um registro.
+    series.push(point);
     const keepFrom = Date.now() - (config.dias_de_historico ?? 90) * 864e5;
     history[product.id] = series.filter((p) => Date.parse(p.t) >= keepFrom);
 
