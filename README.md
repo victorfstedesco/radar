@@ -73,12 +73,12 @@ Comandos do runner (na pasta `~/radar-runner`): `./svc.sh status`, `./svc.sh sto
 
 ## Cupons
 
-O robô guarda os cupons que a própria loja anuncia junto da oferta e o painel mostra um selo **cupom** ao lado do preço:
+O robô lê os cupons que a própria loja anuncia na oferta. **Quando o valor do cupom é conhecido, ele entra no preço** (é o que se paga no PIX), e o painel mostra o preço sem cupom riscado ao lado:
 
-- **Kabum:** código do selo (ex.: `ZAFADINHO10`). A Kabum não informa o valor na busca, então o painel mostra só o código.
-- **Amazon:** selo "Economize X% / R$ X com cupom". Nesse caso o painel também mostra o preço com o cupom aplicado.
+- **Kabum:** o selo da busca traz o código (ex.: `ZAFADINHO10`); o valor ("ganhe 10% OFF neste item") vem da página do produto. O robô também usa o preço da oferta ativa ("OFERTAS KABUM") quando houver.
+- **Amazon:** selo "Economize X% / R$ X com cupom".
 - Promoções de cartão ("15% off com cartão…") não contam como cupom.
-- O cupom é só informativo: não muda o "menor preço" nem dispara avisos. Confira no carrinho.
+- Para mostrar os cupons sem aplicar, use `aplicar_cupons: false` no `config.yml`.
 
 ## Limitações conhecidas
 

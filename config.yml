@@ -58,6 +58,8 @@ horas_validade_preco: 48
 # Na Kabum, aceitar anúncios de vendedores parceiros (marketplace)?
 # false = só produtos vendidos e entregues pela própria Kabum.
 aceitar_marketplace: false
+# Cupom anunciado pela loja com valor conhecido (ex.: "10% OFF") entra no preço.
+aplicar_cupons: true
 
 # Quantos dias de histórico guardar.
 dias_de_historico: 90

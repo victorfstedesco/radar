@@ -30,8 +30,16 @@ function dayLabel(t) {
 /** Cupom anunciado pela loja: "cupom ZAFADINHO10" ou "cupom −5% → R$ 1.900". */
 function couponHTML(c) {
   if (!c) return '';
-  const what = c.code ? esc(c.code) : c.pct ? `−${c.pct}%` : c.off ? `−${brlShort(c.off)}` : esc(c.text);
-  return `<span class="cupom" title="${esc(c.text)} — cupom anunciado pela loja; confira no carrinho">${icon('tag', 'i')}cupom ${what}${c.price ? ` → ${brlShort(c.price)}` : ''}</span>`;
+  const off = c.pct ? `−${c.pct}%` : c.off ? `−${brlShort(c.off)}` : '';
+  const what = [c.code && esc(c.code), off].filter(Boolean).join(' ') || esc(c.text);
+  // Aplicado: o preço mostrado já é com cupom; senão mostra quanto ficaria (se der para saber).
+  const tail = c.applied ? ' aplicado' : c.price ? ` → ${brlShort(c.price)}` : '';
+  const tip = `${c.text}${c.applied && c.before ? ` — sem cupom: ${brl(c.before)}` : ''} — cupom anunciado pela loja; confira no carrinho`;
+  return `<span class="cupom" title="${esc(tip)}">${icon('tag', 'i')}cupom ${what}${tail}</span>`;
+}
+/** "sem cupom R$ 4.499,99" riscado, quando o cupom já entrou no preço. */
+function beforeHTML(o) {
+  return o?.coupon?.applied && o.coupon.before ? `<s class="before mono">${brl(o.coupon.before)}</s>` : '';
 }
 
 /** Encurta o título do anúncio: "Placa de Vídeo Asus Radeon RX 9060 XT Dual, 16GB…" → "ASUS Dual". */
@@ -190,6 +198,7 @@ function renderHero(p) {
     <div>
       <div class="lbl">Menor preço agora</div>
       <div class="price"><span class="big">${int}</span><span class="cents">,${cents}</span></div>
+      ${b.coupon?.applied ? `<div class="with-cup">${beforeHTML(b)}<span class="t3">no PIX com cupom</span></div>` : ''}
       <div class="where">${storeLogo(b.store, b.storeName)}<span>${esc(shortTitle(b, p.name))} na ${esc(b.storeName)}</span>
         ${ties.length ? `<small>· empatado com ${ties.length} ${ties.length === 1 ? 'oferta' : 'ofertas'}</small>` : ''}
         ${b.stale ? `<small class="warn">· preço anterior</small>` : ''}${couponHTML(b.coupon)}</div>
@@ -353,7 +362,7 @@ function renderOffers(p) {
     return `<li><a class="offer" href="${esc(o.url)}" target="_blank" rel="noopener" title="${esc(o.title)}">
       ${storeLogo(o.store, o.storeName)}
       <span class="m"><b>${esc(shortTitle(o, p.name))}</b><small>${esc(o.storeName)}${o.stale ? ' · <span class="warn">preço anterior</span>' : ''}${couponHTML(o.coupon)}</small></span>
-      ${tag}<span class="p">${brl(o.price)}</span>${icon('arrow', 'i go')}</a></li>`;
+      ${tag}<span class="p">${beforeHTML(o)}${brl(o.price)}</span>${icon('arrow', 'i go')}</a></li>`;
   }).join('') : `<li class="empty">Nenhuma oferta agora.</li>`;
   const more = $('#offers-more');
   more.hidden = list.length <= 4;

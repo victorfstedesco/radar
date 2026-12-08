@@ -81,8 +81,13 @@ async function main() {
           const offer = { ...r, price: parseBRL(r.price) };
           if (offer.marketplace && !config.aceitar_marketplace) continue;
           if (rejectReason(offer, rules)) continue;
-          const price = Math.round(offer.price * 100) / 100;
-          const coupon = parseCoupon(offer.couponText);
+          const base = Math.round(offer.price * 100) / 100;
+          const coupon = parseCoupon(offer.couponText, offer.couponCode);
+          const withCoupon = priceWithCoupon(base, coupon);
+          // Cupom com valor conhecido entra no preço (é o que se paga no PIX);
+          // o preço sem cupom fica guardado para o painel mostrar.
+          const applied = withCoupon != null && config.aplicar_cupons !== false;
+          const price = applied ? withCoupon : base;
           offers.push({
             store: id,
             storeName: store.name,
@@ -91,8 +96,7 @@ async function main() {
             price,
             url: offer.url,
             seenAt: now,
-            // Cupom anunciado na página: só informativo, não muda o "menor preço".
-            ...(coupon && { coupon: { ...coupon, price: priceWithCoupon(price, coupon) } }),
+            ...(coupon && { coupon: { ...coupon, price: withCoupon, applied, before: base } }),
           });
           kept++;
         }
