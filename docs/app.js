@@ -27,13 +27,11 @@ function dayLabel(t) {
   return `${wd[0].toUpperCase()}${wd.slice(1)}, ${ddmm(t)}`;
 }
 
-/** Próxima execução do robô: de hora em hora, das 07:17 às 23:17 (horário de Brasília). */
-const RUN_FIRST = 7, RUN_LAST = 23, RUN_MIN = 17;
-function nextRun() {
-  const brt = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
-  let h = brt.getHours() + (brt.getMinutes() >= RUN_MIN ? 1 : 0);
-  if (h < RUN_FIRST || h > RUN_LAST) h = RUN_FIRST;
-  return `${String(h).padStart(2, '0')}:${RUN_MIN}`;
+/** Cupom anunciado pela loja: "cupom ZAFADINHO10" ou "cupom −5% → R$ 1.900". */
+function couponHTML(c) {
+  if (!c) return '';
+  const what = c.code ? esc(c.code) : c.pct ? `−${c.pct}%` : c.off ? `−${brlShort(c.off)}` : esc(c.text);
+  return `<span class="cupom" title="${esc(c.text)} — cupom anunciado pela loja; confira no carrinho">${icon('tag', 'i')}cupom ${what}${c.price ? ` → ${brlShort(c.price)}` : ''}</span>`;
 }
 
 /** Encurta o título do anúncio: "Placa de Vídeo Asus Radeon RX 9060 XT Dual, 16GB…" → "ASUS Dual". */
@@ -126,11 +124,8 @@ function macAge(s) {
 function renderTop(p) {
   const t = state.latest.updatedAt;
   const hours = (Date.now() - Date.parse(t)) / 36e5;
-  // Atrasado = passou de 2 buscas sem atualizar, dentro da janela 7h–23h
-  // (de madrugada o robô para de propósito; aí só avisa depois de 10 h).
-  const brtH = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })).getHours();
-  const inWindow = brtH >= RUN_FIRST + 1 && brtH <= RUN_LAST;
-  const old = inWindow ? hours > 2.5 : hours > 10;
+  // Atualização é manual (botão ↻): só destaca quando os dados passam de 1 dia.
+  const old = hours > 24;
   const el = $('#updated');
   el.classList.toggle('old', old);
   el.lastElementChild.textContent = old
@@ -185,7 +180,7 @@ function renderHero(p) {
       <div class="price"><span class="big">${int}</span><span class="cents">,${cents}</span></div>
       <div class="where">${storeLogo(b.store, b.storeName)}<span>${esc(shortTitle(b, p.name))} na ${esc(b.storeName)}</span>
         ${ties.length ? `<small>· empatado com ${ties.length} ${ties.length === 1 ? 'oferta' : 'ofertas'}</small>` : ''}
-        ${b.stale ? `<small class="warn">· preço anterior</small>` : ''}</div>
+        ${b.stale ? `<small class="warn">· preço anterior</small>` : ''}${couponHTML(b.coupon)}</div>
       <div class="verdict ${v[0]}">${icon(v[1])}${v[2]}</div>
       <div class="actions">
         <a class="btn primary" href="${esc(b.url)}" target="_blank" rel="noopener">Ver oferta na ${esc(b.storeName)} ${icon('arrow')}</a>
@@ -320,7 +315,7 @@ function renderOffers(p) {
     const tag = i === 0 ? `<span class="tag good">melhor preço</span>` : Math.abs(o.price - best.price) < 0.5 ? `<span class="tag t2">empate</span>` : `<span class="tag orange">+${pct(d)}</span>`;
     return `<li><a class="offer" href="${esc(o.url)}" target="_blank" rel="noopener" title="${esc(o.title)}">
       ${storeLogo(o.store, o.storeName)}
-      <span class="m"><b>${esc(shortTitle(o, p.name))}</b><small>${esc(o.storeName)}${o.stale ? ' · <span class="warn">preço anterior</span>' : ''}</small></span>
+      <span class="m"><b>${esc(shortTitle(o, p.name))}</b><small>${esc(o.storeName)}${o.stale ? ' · <span class="warn">preço anterior</span>' : ''}${couponHTML(o.coupon)}</small></span>
       ${tag}<span class="p">${brl(o.price)}</span>${icon('arrow', 'i go')}</a></li>`;
   }).join('') : `<li class="empty">Nenhuma oferta agora.</li>`;
   const more = $('#offers-more');
@@ -567,7 +562,7 @@ function renderRefresh() {
   const macInfo = online === true ? 'Mac ligado' : online === false ? 'Mac desligado — o pedido espera na fila' : 'status do Mac indisponível';
   const t = state.latest?.updatedAt;
   body.innerHTML = `
-    <p style="margin:0">${t ? `Última atualização: ${dayLabel(t).toLowerCase()} às ${hhmm(t)}.` : ''} O robô busca de novo agora, sem esperar a próxima busca automática (${nextRun()}).</p>
+    <p style="margin:0">${t ? `Última atualização: ${dayLabel(t).toLowerCase()} às ${hhmm(t)}.` : ''} O robô busca os preços de novo agora.</p>
     <label class="pick"><input type="checkbox" id="pk-cloud" ${job.pick.cloud ? 'checked' : ''}>
       <span><b>${esc(cloudNames)}</b><small>Servidor do GitHub · uns 2 min</small></span></label>
     <label class="pick"><input type="checkbox" id="pk-mac" ${job.pick.mac ? 'checked' : ''}>
@@ -667,7 +662,7 @@ async function updateDevice() {
   const sub = await getSub().catch(() => null);
   const [t, s, dot] = !pushSupported
     ? ['Avisos indisponíveis', isIOS && !isStandalone ? 'Instale o app na tela inicial' : 'Navegador sem suporte', '']
-    : sub ? ['Avisos ativos', `Próxima busca às ${nextRun()}`, 'good']
+    : sub ? ['Avisos ativos', 'Você é avisado quando o preço cair numa atualização', 'good']
       : Notification.permission === 'denied' ? ['Avisos bloqueados', 'Libere nas configurações', 'warn'] : ['Ativar avisos', 'Quedas de preço no celular', ''];
   $('#device-title').textContent = t; $('#device-sub').textContent = s; $('#device-dot').className = `dot ${dot}`;
 }

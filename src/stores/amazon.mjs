@@ -11,6 +11,8 @@ export async function search(query) {
         asin: el.dataset.asin,
         title: el.querySelector('h2')?.getAttribute('aria-label') || el.querySelector('h2')?.textContent?.trim() || '',
         price: el.querySelector('.a-price:not(.a-text-price) .a-offscreen')?.textContent || null,
+        // Selo "Economize X% com cupom" (ignora promoções de cartão).
+        coupon: (el.innerText.split('\n').find((l) => /cupo[mn]/i.test(l) && !/cart[aã]o/i.test(l)) || null),
         sponsored: /patrocinado/i.test(el.innerText.slice(0, 200)),
       })),
     );
@@ -22,7 +24,7 @@ export async function search(query) {
     }
     return items
       .filter((i) => i.asin && i.price)
-      .map((i) => ({ title: i.title, price: i.price, url: `https://www.amazon.com.br/dp/${i.asin}` }));
+      .map((i) => ({ title: i.title, price: i.price, url: `https://www.amazon.com.br/dp/${i.asin}`, couponText: i.coupon }));
   } finally {
     await page.close();
   }

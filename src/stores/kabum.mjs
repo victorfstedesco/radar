@@ -25,5 +25,6 @@ export async function search(query) {
       brandHint: p.manufacturer?.name,
       seller: p.sellerName,
       marketplace: Boolean(p.flags?.isMarketplace),
+      couponText: p.stamps?.title || p.stamps?.name || null, // ex.: "CUPOM ZAFADINHO10"
     }));
 }

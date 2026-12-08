@@ -1,6 +1,6 @@
 # 📡 Radar de Preços
 
-Um robô que roda sozinho no GitHub duas vezes por dia. Ele busca a placa de vídeo em lojas confiáveis, guarda o histórico e manda um aviso para o seu celular quando:
+Um robô que roda no GitHub quando você pede (botão ↻ do painel). Ele busca a placa de vídeo em lojas confiáveis, guarda o histórico e manda um aviso para o seu celular quando:
 
 - 📉 o menor preço baixa;
 - 🟢 a placa volta ao estoque;
@@ -11,7 +11,7 @@ O app do celular é um site (GitHub Pages) que pode ser instalado na tela inicia
 ## Como funciona
 
 ```
-GitHub Actions (de hora em hora, 7h–23h)
+GitHub Actions (quando você toca em ↻ no painel)
   └─ abre a busca da Kabum, Pichau, Terabyte e Amazon
   └─ filtra os anúncios pelas regras do config.yml
   └─ salva em docs/data/ (latest.json + history.json)
@@ -57,7 +57,7 @@ O `PUSH_SUBSCRIPTIONS` aceita uma lista: `[{...código do celular 1...}, {...có
 
 A Pichau bloqueia os servidores do GitHub (e de nuvens como a Oracle), mas aceita a internet de casa. Por isso:
 
-- `config.yml → lojas` rodam no servidor do GitHub de hora em hora, das 7h às 23h (minuto 17);
+- `config.yml → lojas` rodam no servidor do GitHub quando você pede;
 - `config.yml → lojas_pelo_mac` (Pichau) só rodam quando você pede, no seu Mac.
 
 No Mac está instalado o **runner do GitHub Actions** em `~/radar-runner` (nome `mac-de-casa`, etiqueta `radar`), rodando como serviço em segundo plano. O workflow `Pichau pelo Mac` usa esse runner.
@@ -70,6 +70,15 @@ No Mac está instalado o **runner do GitHub Actions** em `~/radar-runner` (nome 
 Comandos do runner (na pasta `~/radar-runner`): `./svc.sh status`, `./svc.sh stop`, `./svc.sh start`. Para remover: `./svc.sh uninstall` e `./config.sh remove --token <token de remoção do GitHub>`.
 
 **Segurança:** o repositório exige aprovação para qualquer workflow vindo de contribuidores externos, e o workflow do Mac só roda por `workflow_dispatch`.
+
+## Cupons
+
+O robô guarda os cupons que a própria loja anuncia junto da oferta e o painel mostra um selo **cupom** ao lado do preço:
+
+- **Kabum:** código do selo (ex.: `ZAFADINHO10`). A Kabum não informa o valor na busca, então o painel mostra só o código.
+- **Amazon:** selo "Economize X% / R$ X com cupom". Nesse caso o painel também mostra o preço com o cupom aplicado.
+- Promoções de cartão ("15% off com cartão…") não contam como cupom.
+- O cupom é só informativo: não muda o "menor preço" nem dispara avisos. Confira no carrinho.
 
 ## Limitações conhecidas
 

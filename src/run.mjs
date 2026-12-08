@@ -5,6 +5,7 @@ import YAML from 'yaml';
 import { compileRules, rejectReason, detectBrand, parseBRL } from './filter.mjs';
 import { closeBrowser } from './browser.mjs';
 import { sendPush } from './notify.mjs';
+import { parseCoupon, priceWithCoupon } from './coupon.mjs';
 import * as kabum from './stores/kabum.mjs';
 import * as pichau from './stores/pichau.mjs';
 import * as terabyte from './stores/terabyte.mjs';
@@ -80,14 +81,18 @@ async function main() {
           const offer = { ...r, price: parseBRL(r.price) };
           if (offer.marketplace && !config.aceitar_marketplace) continue;
           if (rejectReason(offer, rules)) continue;
+          const price = Math.round(offer.price * 100) / 100;
+          const coupon = parseCoupon(offer.couponText);
           offers.push({
             store: id,
             storeName: store.name,
             title: offer.title,
             brand: detectBrand(offer.title, offer.brandHint),
-            price: Math.round(offer.price * 100) / 100,
+            price,
             url: offer.url,
             seenAt: now,
+            // Cupom anunciado na página: só informativo, não muda o "menor preço".
+            ...(coupon && { coupon: { ...coupon, price: priceWithCoupon(price, coupon) } }),
           });
           kept++;
         }
