@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T17:14:26.702Z",
+  "updatedAt": "2026-12-08T17:22:04.761Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
@@ -7,7 +7,7 @@
       "found": 31,
       "kept": 2,
       "onde": "nuvem",
-      "updatedAt": "2026-12-08T17:14:26.702Z"
+      "updatedAt": "2026-12-08T17:22:04.761Z"
     },
     "terabyte": {
       "name": "Terabyte",
@@ -15,15 +15,15 @@
       "found": 23,
       "kept": 3,
       "onde": "nuvem",
-      "updatedAt": "2026-12-08T17:14:26.702Z"
+      "updatedAt": "2026-12-08T17:22:04.761Z"
     },
     "amazon": {
       "name": "Amazon",
       "ok": true,
-      "found": 43,
-      "kept": 6,
+      "found": 42,
+      "kept": 5,
       "onde": "nuvem",
-      "updatedAt": "2026-12-08T17:14:26.702Z"
+      "updatedAt": "2026-12-08T17:22:04.761Z"
     },
     "pichau": {
       "name": "Pichau",
@@ -147,7 +147,7 @@
           "brand": "ASUS",
           "price": 4399.99,
           "url": "https://www.terabyteshop.com.br/produto/38270/placa-de-video-asus-amd-radeon-rx-9060-xt-dual-16gb-gddr6-fsr-ray-tracing-90yv0lg2-m0na00",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z"
         },
         {
           "store": "pichau",
@@ -210,7 +210,7 @@
           "brand": "Sapphire",
           "price": 4599.99,
           "url": "https://www.amazon.com.br/dp/B0F8C6MWSY",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z"
         },
         {
           "store": "kabum",
@@ -219,7 +219,12 @@
           "brand": "ASRock",
           "price": 4699.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z",
+          "coupon": {
+            "text": "CUPOM ZAFADINHO10",
+            "code": "ZAFADINHO10",
+            "price": null
+          }
         },
         {
           "store": "amazon",
@@ -228,7 +233,7 @@
           "brand": "ASUS",
           "price": 4865.8,
           "url": "https://www.amazon.com.br/dp/B0BYZFH47F",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z"
         },
         {
           "store": "pichau",
@@ -246,7 +251,7 @@
           "brand": "ASUS",
           "price": 5099.99,
           "url": "https://www.terabyteshop.com.br/produto/36460/placa-de-video-asus-amd-radeon-rx-9060-xt-tuf-gaming-oc-16gb-gddr6-fsr-ray-tracing-90yv0lf0-m0na00",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z"
         },
         {
           "store": "terabyte",
@@ -255,7 +260,7 @@
           "brand": "ASUS",
           "price": 5199.99,
           "url": "https://www.terabyteshop.com.br/produto/36459/placa-de-video-asus-amd-radeon-rx-9060-xt-prime-oc-16gb-gddr6-fsr-ray-tracing-90yv0lf1-m0na00",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z"
         },
         {
           "store": "amazon",
@@ -264,7 +269,7 @@
           "brand": "ASRock",
           "price": 5294.11,
           "url": "https://www.amazon.com.br/dp/B0F8B59WP7",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z"
         },
         {
           "store": "amazon",
@@ -273,16 +278,7 @@
           "brand": "Sapphire",
           "price": 6009.7,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-08T17:14:26.702Z"
-        },
-        {
-          "store": "amazon",
-          "storeName": "Amazon",
-          "title": "ASUS Placa gráfica Dual Radeon RX 9060 XT 16GB GDDR6 (PCIe 5.0, HDMI 2.1b, DisplayPort 2.1a, design de 2.5 compartimentos, design de ventilador de tecnologia axial, tecnologia 0dB e mais)",
-          "brand": "ASUS",
-          "price": 6122.75,
-          "url": "https://www.amazon.com.br/dp/B0FLHBFFX4",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z"
         },
         {
           "store": "amazon",
@@ -291,7 +287,7 @@
           "brand": "ASRock",
           "price": 6141.75,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z"
         },
         {
           "store": "kabum",
@@ -300,7 +296,12 @@
           "brand": "ASUS",
           "price": 6243.04,
           "url": "https://www.kabum.com.br/produto/1085941/placa-de-video-asus-prime-rx-9060-xt-oc-edition-amd-radeon-16gb-gddr6-90yv0lf1-m0aa00",
-          "seenAt": "2026-12-08T17:14:26.702Z"
+          "seenAt": "2026-12-08T17:22:04.761Z",
+          "coupon": {
+            "text": "CUPOM ZAFADINHO10",
+            "code": "ZAFADINHO10",
+            "price": null
+          }
         }
       ],
       "low30": {
