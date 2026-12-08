@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T05:55:20.095Z",
+  "updatedAt": "2026-12-08T05:56:45.151Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
@@ -7,7 +7,7 @@
       "found": 30,
       "kept": 1,
       "onde": "nuvem",
-      "updatedAt": "2026-12-08T05:41:52.808Z"
+      "updatedAt": "2026-12-08T05:56:45.151Z"
     },
     "terabyte": {
       "name": "Terabyte",
@@ -15,7 +15,7 @@
       "found": 23,
       "kept": 2,
       "onde": "nuvem",
-      "updatedAt": "2026-12-08T05:41:52.808Z"
+      "updatedAt": "2026-12-08T05:56:45.151Z"
     },
     "amazon": {
       "name": "Amazon",
@@ -23,7 +23,7 @@
       "found": 40,
       "kept": 4,
       "onde": "nuvem",
-      "updatedAt": "2026-12-08T05:41:52.808Z"
+      "updatedAt": "2026-12-08T05:56:45.151Z"
     },
     "pichau": {
       "name": "Pichau",
@@ -39,23 +39,23 @@
       "id": "rx-9060-xt-16gb",
       "name": "RX 9060 XT 16GB",
       "best": {
-        "store": "terabyte",
-        "storeName": "Terabyte",
-        "title": "Placa de Vídeo Asus AMD Radeon RX 9060 XT Dual, 16GB, GDDR6, FSR, Ray Tracing, DUAL-RX9060XT-16G",
+        "store": "pichau",
+        "storeName": "Pichau",
+        "title": "Placa de Video Asus Radeon RX 9060 XT Dual, 16GB, GDDR6, 128-bit, DUAL-RX9060XT-16G",
         "brand": "ASUS",
         "price": 4399.99,
-        "url": "https://www.terabyteshop.com.br/produto/38270/placa-de-video-asus-amd-radeon-rx-9060-xt-dual-16gb-gddr6-fsr-ray-tracing-90yv0lg2-m0na00",
-        "seenAt": "2026-12-08T05:41:52.808Z"
+        "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-16gb-gddr6-128-bit-dual-rx9060xt-16g",
+        "seenAt": "2026-12-08T05:55:20.095Z"
       },
       "byBrand": [
         {
-          "store": "terabyte",
-          "storeName": "Terabyte",
-          "title": "Placa de Vídeo Asus AMD Radeon RX 9060 XT Dual, 16GB, GDDR6, FSR, Ray Tracing, DUAL-RX9060XT-16G",
+          "store": "pichau",
+          "storeName": "Pichau",
+          "title": "Placa de Video Asus Radeon RX 9060 XT Dual, 16GB, GDDR6, 128-bit, DUAL-RX9060XT-16G",
           "brand": "ASUS",
           "price": 4399.99,
-          "url": "https://www.terabyteshop.com.br/produto/38270/placa-de-video-asus-amd-radeon-rx-9060-xt-dual-16gb-gddr6-fsr-ray-tracing-90yv0lg2-m0na00",
-          "seenAt": "2026-12-08T05:41:52.808Z"
+          "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-16gb-gddr6-128-bit-dual-rx9060xt-16g",
+          "seenAt": "2026-12-08T05:55:20.095Z"
         },
         {
           "store": "pichau",
@@ -105,15 +105,6 @@
       ],
       "offers": [
         {
-          "store": "terabyte",
-          "storeName": "Terabyte",
-          "title": "Placa de Vídeo Asus AMD Radeon RX 9060 XT Dual, 16GB, GDDR6, FSR, Ray Tracing, DUAL-RX9060XT-16G",
-          "brand": "ASUS",
-          "price": 4399.99,
-          "url": "https://www.terabyteshop.com.br/produto/38270/placa-de-video-asus-amd-radeon-rx-9060-xt-dual-16gb-gddr6-fsr-ray-tracing-90yv0lg2-m0na00",
-          "seenAt": "2026-12-08T05:41:52.808Z"
-        },
-        {
           "store": "pichau",
           "storeName": "Pichau",
           "title": "Placa de Video Asus Radeon RX 9060 XT Dual, 16GB, GDDR6, 128-bit, DUAL-RX9060XT-16G",
@@ -148,6 +139,15 @@
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-asrock-radeon-rx-9060-xt-challenger-oc-16gb-gddr6-128-bit-90-ga5qzz-00uanz",
           "seenAt": "2026-12-08T05:55:20.095Z"
+        },
+        {
+          "store": "terabyte",
+          "storeName": "Terabyte",
+          "title": "Placa de Vídeo Asus AMD Radeon RX 9060 XT Dual, 16GB, GDDR6, FSR, Ray Tracing, DUAL-RX9060XT-16G",
+          "brand": "ASUS",
+          "price": 4399.99,
+          "url": "https://www.terabyteshop.com.br/produto/38270/placa-de-video-asus-amd-radeon-rx-9060-xt-dual-16gb-gddr6-fsr-ray-tracing-90yv0lg2-m0na00",
+          "seenAt": "2026-12-08T05:56:45.151Z"
         },
         {
           "store": "pichau",
@@ -210,7 +210,7 @@
           "brand": "Sapphire",
           "price": 4600,
           "url": "https://www.amazon.com.br/dp/B0F8C6MWSY",
-          "seenAt": "2026-12-08T05:41:52.808Z"
+          "seenAt": "2026-12-08T05:56:45.151Z"
         },
         {
           "store": "pichau",
@@ -228,7 +228,7 @@
           "brand": "ASUS",
           "price": 5099.99,
           "url": "https://www.terabyteshop.com.br/produto/36460/placa-de-video-asus-amd-radeon-rx-9060-xt-tuf-gaming-oc-16gb-gddr6-fsr-ray-tracing-90yv0lf0-m0na00",
-          "seenAt": "2026-12-08T05:41:52.808Z"
+          "seenAt": "2026-12-08T05:56:45.151Z"
         },
         {
           "store": "amazon",
@@ -237,7 +237,7 @@
           "brand": "Sapphire",
           "price": 6009.7,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-08T05:41:52.808Z"
+          "seenAt": "2026-12-08T05:56:45.151Z"
         },
         {
           "store": "amazon",
@@ -246,7 +246,7 @@
           "brand": "ASUS",
           "price": 6122.75,
           "url": "https://www.amazon.com.br/dp/B0FLHBFFX4",
-          "seenAt": "2026-12-08T05:41:52.808Z"
+          "seenAt": "2026-12-08T05:56:45.151Z"
         },
         {
           "store": "amazon",
@@ -255,7 +255,7 @@
           "brand": "ASRock",
           "price": 6141.75,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-08T05:41:52.808Z"
+          "seenAt": "2026-12-08T05:56:45.151Z"
         },
         {
           "store": "kabum",
@@ -264,7 +264,7 @@
           "brand": "ASUS",
           "price": 6243.04,
           "url": "https://www.kabum.com.br/produto/1085941/placa-de-video-asus-prime-rx-9060-xt-oc-edition-amd-radeon-16gb-gddr6-90yv0lf1-m0aa00",
-          "seenAt": "2026-12-08T05:41:52.808Z"
+          "seenAt": "2026-12-08T05:56:45.151Z"
         }
       ],
       "low30": {
