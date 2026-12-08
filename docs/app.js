@@ -184,7 +184,7 @@ function renderHero(p) {
     return;
   }
 
-  const ties = p.offers.filter((o) => o !== b && Math.abs(o.price - b.price) < 0.5);
+  const ties = p.offers.filter((o) => o.url !== b?.url && Math.abs(o.price - b.price) < 0.5);
   const [int, cents] = brl(b.price).split(',');
   const above = min90 ? (b.price - min90.min) / min90.min : 0;
   let v;
@@ -216,8 +216,9 @@ function renderHero(p) {
 
 /** Cupons anunciados em outras ofertas (o mais barato de cada loja), para não ficarem escondidos. */
 function otherCouponsHTML(p, b) {
-  const seen = new Set();
-  const list = (p.offers ?? []).filter((o) => o.coupon && o !== b && !seen.has(o.store) && seen.add(o.store));
+  // A loja do destaque já mostra o cupom dela ali; aqui só as outras lojas.
+  const seen = new Set(b?.coupon ? [b.store] : []);
+  const list = (p.offers ?? []).filter((o) => o.coupon && o.url !== b?.url && !seen.has(o.store) && seen.add(o.store));
   if (!list.length) return '';
   return `<div class="cupons">${list.map((o) => `<a href="${esc(o.url)}" target="_blank" rel="noopener" title="${esc(o.title)}">${storeLogo(o.store, o.storeName)}<span>${esc(o.storeName)} <b class="mono">${brlShort(o.price)}</b></span>${couponHTML(o.coupon)}</a>`).join('')}</div>`;
 }
