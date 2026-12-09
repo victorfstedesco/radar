@@ -45,7 +45,7 @@ function beforeHTML(o) {
 /** Encurta o título do anúncio: "Placa de Vídeo Asus Radeon RX 9060 XT Dual, 16GB…" → "ASUS Dual". */
 function shortTitle(o, productName) {
   let t = (o.title || '').split(',')[0];
-  t = t.replace(/placa\s+de\s+v[ií]deo/gi, '').replace(/\b(radeon|geforce|nvidia|amd)\b/gi, '');
+  t = t.replace(/placa\s+de\s+v[ií]deo|processador/gi, '').replace(/\b(radeon|geforce|nvidia|amd)\b/gi, '');
   for (const tok of [o.brand, ...productName.split(/\s+/)]) if (tok) t = t.replace(new RegExp(`\\b${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi'), '');
   t = t.replace(/\s{2,}/g, ' ').trim();
   return `${o.brand || ''} ${t}`.trim() || o.title;
@@ -157,6 +157,7 @@ function renderTop(p) {
   $('#bell-badge').hidden = !recent;
 
   $('#crumb-name').textContent = p.name;
+  $('#crumb-cat').textContent = p.category || 'Produtos';
   $('#p-name').textContent = p.name;
   $('#p-stock').innerHTML = p.best
     ? `<span class="chip good"><span class="dot"></span>Em estoque</span>`

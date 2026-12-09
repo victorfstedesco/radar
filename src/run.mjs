@@ -147,6 +147,7 @@ async function main() {
     products.push({
       id: product.id,
       name: product.nome,
+      category: product.categoria || '',
       best,
       byBrand,
       offers: dedup,

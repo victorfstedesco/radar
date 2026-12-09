@@ -24,6 +24,9 @@ const BRANDS = [
   ['Afox', ['afox']],
   ['PCYes', ['pcyes']],
   ['Arktek', ['arktek']],
+  // Fabricante do chip: só vale se nenhuma marca de placa aparecer antes.
+  ['AMD', ['amd']],
+  ['Intel', ['intel']],
 ];
 
 /** Minúsculas, sem acentos, espaços normalizados. */

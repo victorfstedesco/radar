@@ -7,6 +7,7 @@
 produtos:
   - id: rx-9060-xt-16gb            # identificador (sem espaços nem acentos)
     nome: RX 9060 XT 16GB          # nome que aparece no app
+    categoria: Placas de vídeo     # grupo mostrado no topo do app
     busca: rx 9060 xt 16gb         # o que o robô digita na busca de cada loja
 
     # O título do anúncio precisa ter TODOS estes termos.
@@ -41,6 +42,17 @@ produtos:
     preco_alvo: 0
 
 # Lojas que o robô consulta. Para tirar uma loja, apague a linha.
+
+  - id: ryzen-7-5700x3d
+    nome: Ryzen 7 5700X3D
+    categoria: Processadores
+    busca: ryzen 7 5700x3d
+    precisa_ter: [5700X3D]
+    nao_pode_ter: [PC Gamer, Computador, Notebook, Kit, Combo, Placa Mae, Placa-Mae, Motherboard, Memoria, B450, B550, A520, X570, RTX, RX, SSD, Gabinete, Water Cooler, Usado, Seminovo, Recondicionado, Open Box]
+    preco_minimo: 700
+    preco_maximo: 3500
+    preco_alvo: 0
+
 lojas:
   - kabum
   - terabyte
