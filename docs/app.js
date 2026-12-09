@@ -551,12 +551,17 @@ const storesBy = (onde) => Object.entries(state.latest?.stores ?? {}).filter(([,
 const namesOf = (list, fallback) => list.map(([, s]) => s.name).join(', ').replace(/, ([^,]*)$/, ' e $1') || fallback;
 
 /** Abre a janela. mac=true quando vem do ↻ da Pichau. */
-async function openRefresh({ cloud = true, mac = false } = {}) {
-  if (!job.active) job.pick = { cloud, mac };
+// mac=null (botão ↻ geral): marca as lojas do Mac sozinho quando o Mac está ligado.
+async function openRefresh({ cloud = true, mac = null } = {}) {
+  if (!job.active) job.pick = { cloud, mac: Boolean(mac) };
   $('#dlg-title').textContent = DLG_TITLE;
   dlg.showModal();
   renderRefresh();
-  if (LS.get(GH_KEY, '') && !job.active) { job.macOnline = await macStatus(); renderRefresh(); }
+  if (LS.get(GH_KEY, '') && !job.active) {
+    job.macOnline = await macStatus();
+    if (mac === null && job.macOnline && !job.active) job.pick.mac = true;
+    renderRefresh();
+  }
 }
 function openMac() { openRefresh({ cloud: false, mac: true }); }
 

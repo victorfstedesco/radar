@@ -1,4 +1,4 @@
-name: Pichau pelo Mac
+name: Lojas pelo Mac
 
 # Roda SÓ quando pedido (botão "Buscar pelo Mac" no painel ou "Run workflow"
 # aqui no GitHub). Executa no Mac de casa, porque a Pichau bloqueia os
@@ -36,7 +36,7 @@ jobs:
             npm run scrape
             git add docs/data
             git diff --cached --quiet && exit 0
-            git commit -qm "Pichau (Mac) $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')"
+            git commit -qm "Lojas pelo Mac $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')"
             git push -q origin HEAD:main && exit 0
             echo "Outra execução salvou antes; tentando de novo…"
           done

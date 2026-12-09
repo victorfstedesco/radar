@@ -53,17 +53,18 @@ Abra o site no Safari → Compartilhar → **Adicionar à Tela de Início** → 
 ### Mais de um celular
 O `PUSH_SUBSCRIPTIONS` aceita uma lista: `[{...código do celular 1...}, {...código do celular 2...}]`.
 
-## Pichau pelo Mac (sob demanda)
+## Lojas pelo Mac (Pichau e Terabyte)
 
-A Pichau bloqueia os servidores do GitHub (e de nuvens como a Oracle), mas aceita a internet de casa. Por isso:
+A Pichau e a Terabyte bloqueiam os servidores do GitHub (e de nuvens como a Oracle), mas aceitam a internet de casa. Por isso:
 
 - `config.yml → lojas` rodam no servidor do GitHub quando você pede;
-- `config.yml → lojas_pelo_mac` (Pichau) só rodam quando você pede, no seu Mac.
+- `config.yml → lojas_pelo_mac` (Pichau, Terabyte) rodam no seu Mac. O botão ↻ do painel já marca o Mac quando ele está ligado.
+- Cada busca abre um navegador limpo: com os cookies da busca anterior, Pichau e Terabyte bloqueiam a 2ª busca.
 
-No Mac está instalado o **runner do GitHub Actions** em `~/radar-runner` (nome `mac-de-casa`, etiqueta `radar`), rodando como serviço em segundo plano. O workflow `Pichau pelo Mac` usa esse runner.
+No Mac está instalado o **runner do GitHub Actions** em `~/radar-runner` (nome `mac-de-casa`, etiqueta `radar`), rodando como serviço em segundo plano. O workflow `Lojas pelo Mac` usa esse runner.
 
 - **Pelo painel:** ícone ↻ ao lado da Pichau → "Buscar Pichau agora". Na 1ª vez, o painel pede uma chave do GitHub (fine-grained, só o repositório `radar`, permissões *Actions: Read and write* e *Administration: Read-only*). Ela fica salva só no aparelho.
-- **Pelo GitHub:** Actions → Pichau pelo Mac → Run workflow.
+- **Pelo GitHub:** Actions → Lojas pelo Mac → Run workflow.
 - Com o Mac desligado, o pedido fica na fila por até 24 h.
 - Preços sem atualização há mais de `horas_validade_preco` (48 h) saem do painel.
 

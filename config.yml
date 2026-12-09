@@ -55,7 +55,6 @@ produtos:
 
 lojas:
   - kabum
-  - terabyte
   - amazon
 
 # Lojas que bloqueiam o servidor do GitHub e só funcionam pela internet de casa.
@@ -63,6 +62,7 @@ lojas:
 # "Buscar pelo Mac" no painel (o Mac precisa estar ligado).
 lojas_pelo_mac:
   - pichau
+  - terabyte     # bloqueia o servidor do GitHub desde 08/12
 
 # Preço não atualizado há mais que isso sai do painel (evita mostrar preço velho).
 horas_validade_preco: 48
