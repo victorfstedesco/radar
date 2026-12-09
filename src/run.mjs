@@ -72,7 +72,8 @@ async function main() {
 
     for (const id of runIds) {
       const store = STORES[id];
-      const status = (storeStatus[id] ??= { name: store.name, ok: true, found: 0, kept: 0, onde, updatedAt: now });
+      const status = (storeStatus[id] ??= { name: store.name, ok: true, found: 0, kept: 0, onde, updatedAt: now, runs: 0, fails: [] });
+      status.runs++;
       try {
         const raw = await withRetry(() => store.search(product.busca));
         status.found += raw.length;
@@ -103,8 +104,8 @@ async function main() {
         status.kept += kept;
         console.log(`   ✅ ${store.name}: ${raw.length} anúncios em estoque, ${kept} são ${product.nome}`);
       } catch (err) {
-        status.ok = false;
         status.error = err.message.split('\n')[0].slice(0, 160);
+        status.fails.push(`${product.nome}: ${status.error}`);
         // Se a loja falhou, reaproveita os preços anteriores dela para não
         // gerar alertas falsos de "preço caiu/subiu".
         const stale = prevOffers.filter((o) => o.store === id).map((o) => ({ ...o, stale: true }));
@@ -159,6 +160,16 @@ async function main() {
   }
 
   await closeBrowser();
+
+  // Loja só "falhou" se todas as buscas dela falharam; se foi só uma, fica "parcial".
+  for (const id of runIds) {
+    const st = storeStatus[id];
+    if (!st) continue;
+    st.ok = st.fails.length < st.runs;
+    if (st.fails.length && st.ok) { st.partial = true; st.error = st.fails.join(' · '); }
+    if (!st.fails.length) delete st.error;
+    delete st.runs; delete st.fails;
+  }
 
   const alerts = [...messages.map((m) => ({ ...m, t: now })), ...(prevLatest.alerts ?? [])].slice(0, 30);
   await fs.mkdir(DATA_DIR, { recursive: true });

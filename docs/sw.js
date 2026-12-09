@@ -1,5 +1,5 @@
 // Service worker: deixa o app abrir offline e recebe as notificações push.
-const CACHE = 'radar-v10';
+const CACHE = 'radar-v11';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/app/icon-192.png', 'icons/app/badge-96.png', 'icons/favicon/favicon.svg'];
 
 self.addEventListener('install', (e) => {

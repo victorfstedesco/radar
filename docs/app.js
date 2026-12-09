@@ -118,16 +118,16 @@ function renderSide(p) {
   $('#stores-side').innerHTML = stores.map(([id, s]) => {
     const mac = s.onde === 'mac';
     const val = mac ? macAge(s) : s.ok ? s.kept : 'falhou';
-    const tip = mac ? `Buscada pelo Mac, a pedido. ${s.updatedAt ? `Última busca: ${new Date(s.updatedAt).toLocaleString('pt-BR')}` : 'Ainda não buscada'}` : s.ok ? `${s.found} anúncios lidos, ${s.kept} da placa` : s.error;
+    const tip = mac ? `Buscada pelo Mac, a pedido. ${s.updatedAt ? `Última busca: ${new Date(s.updatedAt).toLocaleString('pt-BR')}` : 'Ainda não buscada'}` : s.ok ? `${s.found} anúncios lidos, ${s.kept} nas regras${s.partial ? ` — falhou em parte: ${s.error}` : ''}` : s.error;
     return `
     <div class="store-row" title="${esc(tip)}">
       <span class="l">${storeLogo(id, s.name)}<span>${esc(s.name)}</span></span>
-      <span class="r"><span class="mono ${s.ok ? 't3' : 'warn'}" style="font-size:12px">${esc(val)}</span>${mac ? `<button class="mac-btn ${running ? 'running' : ''}" type="button" data-mac aria-label="Buscar ${esc(s.name)} pelo Mac">${icon('refresh')}</button>` : ''}</span>
+      <span class="r"><span class="mono ${s.ok && !s.partial ? 't3' : 'warn'}" style="font-size:12px">${esc(val)}</span>${mac ? `<button class="mac-btn ${running ? 'running' : ''}" type="button" data-mac aria-label="Buscar ${esc(s.name)} pelo Mac">${icon('refresh')}</button>` : ''}</span>
     </div>`;
   }).join('');
   $('#stores-mobile').innerHTML = stores.map(([id, s]) => s.onde === 'mac'
-    ? `<button class="chip ${running ? 'running' : ''}" type="button" data-mac>${storeLogo(id, s.name)}${esc(s.name)} <span class="mono ${s.ok ? 't3' : 'warn'}">${esc(macAge(s))}</span>${icon('refresh')}</button>`
-    : `<span class="chip">${storeLogo(id, s.name)}${esc(s.name)} <span class="mono ${s.ok ? 't3' : 'warn'}">${s.ok ? s.kept : 'falhou'}</span></span>`).join('');
+    ? `<button class="chip ${running ? 'running' : ''}" type="button" data-mac>${storeLogo(id, s.name)}${esc(s.name)} <span class="mono ${s.ok && !s.partial ? 't3' : 'warn'}">${esc(macAge(s))}</span>${icon('refresh')}</button>`
+    : `<span class="chip">${storeLogo(id, s.name)}${esc(s.name)} <span class="mono ${s.ok && !s.partial ? 't3' : 'warn'}">${s.ok ? s.kept : 'falhou'}</span></span>`).join('');
   for (const b of document.querySelectorAll('[data-mac]')) b.onclick = openMac;
 }
 

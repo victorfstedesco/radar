@@ -24,16 +24,19 @@ export async function getContext() {
         const probe = await browser.newPage();
         const realUA = await probe.evaluate(() => navigator.userAgent);
         await probe.close();
-        const context = await browser.newContext({
+        const contextOptions = {
           userAgent: realUA.replace('HeadlessChrome', 'Chrome'),
           locale: 'pt-BR',
           timezoneId: 'America/Sao_Paulo',
           viewport: { width: 1366, height: 900 },
-        });
-        return { browser, context };
+        };
+        return { browser, contextOptions };
       });
   }
-  return (await browserPromise).context;
+  // Cada busca ganha um navegador "limpo" (sem cookies da busca anterior):
+  // Pichau e Terabyte bloqueiam a 2ª busca feita com os cookies da 1ª.
+  const { browser, contextOptions } = await browserPromise;
+  return browser.newContext(contextOptions);
 }
 
 export async function closeBrowser() {
@@ -47,6 +50,7 @@ export async function closeBrowser() {
 export async function openPage(url, { waitFor, timeout = 45000 } = {}) {
   const context = await getContext();
   const page = await context.newPage();
+  page.on('close', () => context.close().catch(() => {}));
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout });
   if (waitFor) {
     await page.waitForSelector(waitFor, { timeout: 25000 }).catch(() => {});
