@@ -1,21 +1,21 @@
 {
-  "updatedAt": "2026-12-09T18:15:38.654Z",
+  "updatedAt": "2026-12-10T01:45:00.770Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
       "ok": true,
-      "found": 31,
-      "kept": 2,
+      "found": 30,
+      "kept": 1,
       "onde": "nuvem",
-      "updatedAt": "2026-12-09T18:14:37.078Z"
+      "updatedAt": "2026-12-10T01:45:00.770Z"
     },
     "amazon": {
       "name": "Amazon",
       "ok": true,
-      "found": 88,
+      "found": 94,
       "kept": 5,
       "onde": "nuvem",
-      "updatedAt": "2026-12-09T18:14:37.078Z"
+      "updatedAt": "2026-12-10T01:45:00.770Z"
     },
     "pichau": {
       "name": "Pichau",
@@ -44,16 +44,16 @@
         "storeName": "Kabum",
         "title": "Placa de Vídeo ASRock RX 9060 XT CL 16GO AMD Radeon, 16GB, GDDR6, 128bits, OpenGL 4.6, RDNA 4 - RX9060XT CL 16GO",
         "brand": "ASRock",
-        "price": 4139.99,
+        "price": 4184.99,
         "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-        "seenAt": "2026-12-09T18:14:37.078Z",
+        "seenAt": "2026-12-10T01:45:00.770Z",
         "coupon": {
           "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
           "code": "ZAFADINHO10",
           "pct": 10,
-          "price": 4139.99,
+          "price": 4184.99,
           "applied": true,
-          "before": 4599.99
+          "before": 4649.99
         }
       },
       "byBrand": [
@@ -62,16 +62,16 @@
           "storeName": "Kabum",
           "title": "Placa de Vídeo ASRock RX 9060 XT CL 16GO AMD Radeon, 16GB, GDDR6, 128bits, OpenGL 4.6, RDNA 4 - RX9060XT CL 16GO",
           "brand": "ASRock",
-          "price": 4139.99,
+          "price": 4184.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-09T18:14:37.078Z",
+          "seenAt": "2026-12-10T01:45:00.770Z",
           "coupon": {
             "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
             "code": "ZAFADINHO10",
             "pct": 10,
-            "price": 4139.99,
+            "price": 4184.99,
             "applied": true,
-            "before": 4599.99
+            "before": 4649.99
           }
         },
         {
@@ -102,13 +102,13 @@
           "seenAt": "2026-12-09T18:15:38.654Z"
         },
         {
-          "store": "amazon",
-          "storeName": "Amazon",
-          "title": "Placa de Vídeo Sapphire Pulse AMD Radeon™ RX 9060 XT 16GB GDDR6 11350-03-20G",
+          "store": "pichau",
+          "storeName": "Pichau",
+          "title": "Placa de Video Sapphire Radeon RX 9060 XT Pulse, 16GB, GDDR6, 128-bit, 11350-03-20G",
           "brand": "Sapphire",
           "price": 4599.99,
-          "url": "https://www.amazon.com.br/dp/B0F8C6MWSY",
-          "seenAt": "2026-12-09T18:14:37.078Z"
+          "url": "https://www.pichau.com.br/placa-de-video-sapphire-radeon-rx-9060-xt-pulse-16gb-gddr6-128-bit-11350-03-20g",
+          "seenAt": "2026-12-09T18:15:38.654Z"
         },
         {
           "store": "pichau",
@@ -126,16 +126,16 @@
           "storeName": "Kabum",
           "title": "Placa de Vídeo ASRock RX 9060 XT CL 16GO AMD Radeon, 16GB, GDDR6, 128bits, OpenGL 4.6, RDNA 4 - RX9060XT CL 16GO",
           "brand": "ASRock",
-          "price": 4139.99,
+          "price": 4184.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-09T18:14:37.078Z",
+          "seenAt": "2026-12-10T01:45:00.770Z",
           "coupon": {
             "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
             "code": "ZAFADINHO10",
             "pct": 10,
-            "price": 4139.99,
+            "price": 4184.99,
             "applied": true,
-            "before": 4599.99
+            "before": 4649.99
           }
         },
         {
@@ -202,32 +202,6 @@
           "seenAt": "2026-12-09T18:15:38.654Z"
         },
         {
-          "store": "kabum",
-          "storeName": "Kabum",
-          "title": "Placa de Vídeo ASUS Prime RX 9060 XT OC Edition AMD Radeon, 16GB, GDDR6 - 90YV0LF1-M0AA00",
-          "brand": "ASUS",
-          "price": 4589.99,
-          "url": "https://www.kabum.com.br/produto/1085941/placa-de-video-asus-prime-rx-9060-xt-oc-edition-amd-radeon-16gb-gddr6-90yv0lf1-m0aa00",
-          "seenAt": "2026-12-09T18:14:37.078Z",
-          "coupon": {
-            "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
-            "code": "ZAFADINHO10",
-            "pct": 10,
-            "price": 4589.99,
-            "applied": true,
-            "before": 5099.99
-          }
-        },
-        {
-          "store": "amazon",
-          "storeName": "Amazon",
-          "title": "Placa de Vídeo Sapphire Pulse AMD Radeon™ RX 9060 XT 16GB GDDR6 11350-03-20G",
-          "brand": "Sapphire",
-          "price": 4599.99,
-          "url": "https://www.amazon.com.br/dp/B0F8C6MWSY",
-          "seenAt": "2026-12-09T18:14:37.078Z"
-        },
-        {
           "store": "pichau",
           "storeName": "Pichau",
           "title": "Placa de Video Sapphire Radeon RX 9060 XT Pulse, 16GB, GDDR6, 128-bit, 11350-03-20G",
@@ -264,6 +238,15 @@
           "seenAt": "2026-12-09T18:15:38.654Z"
         },
         {
+          "store": "amazon",
+          "storeName": "Amazon",
+          "title": "Placa de Vídeo Sapphire Pulse AMD Radeon™ RX 9060 XT 16GB GDDR6 11350-03-20G",
+          "brand": "Sapphire",
+          "price": 4599.99,
+          "url": "https://www.amazon.com.br/dp/B0F8C6MWSY",
+          "seenAt": "2026-12-10T01:45:00.770Z"
+        },
+        {
           "store": "pichau",
           "storeName": "Pichau",
           "title": "Placa de Video Gigabyte Radeon RX 9060 XT Gaming, 16GB, GDDR6, 128-bit, GV-R9060XTGAMING-16GD",
@@ -295,15 +278,15 @@
           "storeName": "Amazon",
           "title": "GPU ASROCK AMD RADEON RX 9060 XT CHALLENGER OC, 16GB, GDDR6, 128-BIT, 90-GA5QZZ-00UANF",
           "brand": "ASRock",
-          "price": 5391.75,
+          "price": 5450.58,
           "url": "https://www.amazon.com.br/dp/B0F8B59WP7",
-          "seenAt": "2026-12-09T18:14:37.078Z",
+          "seenAt": "2026-12-10T01:45:00.770Z",
           "coupon": {
             "text": "Cupom de R$ 20,00 off disponível",
             "off": 20,
-            "price": 5391.75,
+            "price": 5450.58,
             "applied": true,
-            "before": 5411.75
+            "before": 5470.58
           }
         },
         {
@@ -313,7 +296,7 @@
           "brand": "Sapphire",
           "price": 6009.7,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-09T18:14:37.078Z"
+          "seenAt": "2026-12-10T01:45:00.770Z"
         },
         {
           "store": "amazon",
@@ -322,7 +305,7 @@
           "brand": "ASRock",
           "price": 6141.75,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-09T18:14:37.078Z"
+          "seenAt": "2026-12-10T01:45:00.770Z"
         }
       ],
       "low30": {
@@ -342,7 +325,7 @@
         "brand": "AMD",
         "price": 2473.61,
         "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-        "seenAt": "2026-12-09T18:14:37.078Z"
+        "seenAt": "2026-12-10T01:45:00.770Z"
       },
       "byBrand": [
         {
@@ -352,7 +335,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-09T18:14:37.078Z"
+          "seenAt": "2026-12-10T01:45:00.770Z"
         }
       ],
       "offers": [
@@ -363,7 +346,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-09T18:14:37.078Z"
+          "seenAt": "2026-12-10T01:45:00.770Z"
         }
       ],
       "low30": {
