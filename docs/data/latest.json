@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T01:45:00.770Z",
+  "updatedAt": "2026-12-10T03:29:25.216Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
@@ -7,15 +7,15 @@
       "found": 30,
       "kept": 1,
       "onde": "nuvem",
-      "updatedAt": "2026-12-10T01:45:00.770Z"
+      "updatedAt": "2026-12-10T03:29:25.216Z"
     },
     "amazon": {
       "name": "Amazon",
       "ok": true,
-      "found": 94,
+      "found": 90,
       "kept": 5,
       "onde": "nuvem",
-      "updatedAt": "2026-12-10T01:45:00.770Z"
+      "updatedAt": "2026-12-10T03:29:25.216Z"
     },
     "pichau": {
       "name": "Pichau",
@@ -46,7 +46,7 @@
         "brand": "ASRock",
         "price": 4184.99,
         "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-        "seenAt": "2026-12-10T01:45:00.770Z",
+        "seenAt": "2026-12-10T03:29:25.216Z",
         "coupon": {
           "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
           "code": "ZAFADINHO10",
@@ -64,7 +64,7 @@
           "brand": "ASRock",
           "price": 4184.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-10T01:45:00.770Z",
+          "seenAt": "2026-12-10T03:29:25.216Z",
           "coupon": {
             "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
             "code": "ZAFADINHO10",
@@ -128,7 +128,7 @@
           "brand": "ASRock",
           "price": 4184.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-10T01:45:00.770Z",
+          "seenAt": "2026-12-10T03:29:25.216Z",
           "coupon": {
             "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
             "code": "ZAFADINHO10",
@@ -244,7 +244,7 @@
           "brand": "Sapphire",
           "price": 4599.99,
           "url": "https://www.amazon.com.br/dp/B0F8C6MWSY",
-          "seenAt": "2026-12-10T01:45:00.770Z"
+          "seenAt": "2026-12-10T03:29:25.216Z"
         },
         {
           "store": "pichau",
@@ -280,7 +280,7 @@
           "brand": "ASRock",
           "price": 5450.58,
           "url": "https://www.amazon.com.br/dp/B0F8B59WP7",
-          "seenAt": "2026-12-10T01:45:00.770Z",
+          "seenAt": "2026-12-10T03:29:25.216Z",
           "coupon": {
             "text": "Cupom de R$ 20,00 off disponível",
             "off": 20,
@@ -296,7 +296,7 @@
           "brand": "Sapphire",
           "price": 6009.7,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-10T01:45:00.770Z"
+          "seenAt": "2026-12-10T03:29:25.216Z"
         },
         {
           "store": "amazon",
@@ -305,7 +305,7 @@
           "brand": "ASRock",
           "price": 6141.75,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-10T01:45:00.770Z"
+          "seenAt": "2026-12-10T03:29:25.216Z"
         }
       ],
       "low30": {
@@ -325,7 +325,7 @@
         "brand": "AMD",
         "price": 2473.61,
         "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-        "seenAt": "2026-12-10T01:45:00.770Z"
+        "seenAt": "2026-12-10T03:29:25.216Z"
       },
       "byBrand": [
         {
@@ -335,7 +335,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-10T01:45:00.770Z"
+          "seenAt": "2026-12-10T03:29:25.216Z"
         }
       ],
       "offers": [
@@ -346,7 +346,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-10T01:45:00.770Z"
+          "seenAt": "2026-12-10T03:29:25.216Z"
         }
       ],
       "low30": {
