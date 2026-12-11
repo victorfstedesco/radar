@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T04:30:57.649Z",
+  "updatedAt": "2026-12-11T04:31:31.206Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
@@ -7,15 +7,15 @@
       "found": 34,
       "kept": 1,
       "onde": "nuvem",
-      "updatedAt": "2026-12-11T04:20:07.594Z"
+      "updatedAt": "2026-12-11T04:31:31.206Z"
     },
     "amazon": {
       "name": "Amazon",
       "ok": true,
-      "found": 88,
+      "found": 83,
       "kept": 4,
       "onde": "nuvem",
-      "updatedAt": "2026-12-11T04:20:07.594Z"
+      "updatedAt": "2026-12-11T04:31:31.206Z"
     },
     "pichau": {
       "name": "Pichau",
@@ -46,7 +46,7 @@
         "brand": "ASRock",
         "price": 4184.99,
         "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-        "seenAt": "2026-12-11T04:20:07.594Z",
+        "seenAt": "2026-12-11T04:31:31.206Z",
         "coupon": {
           "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
           "code": "ZAFADINHO10",
@@ -64,7 +64,7 @@
           "brand": "ASRock",
           "price": 4184.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-11T04:20:07.594Z",
+          "seenAt": "2026-12-11T04:31:31.206Z",
           "coupon": {
             "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
             "code": "ZAFADINHO10",
@@ -128,7 +128,7 @@
           "brand": "ASRock",
           "price": 4184.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-11T04:20:07.594Z",
+          "seenAt": "2026-12-11T04:31:31.206Z",
           "coupon": {
             "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
             "code": "ZAFADINHO10",
@@ -271,7 +271,7 @@
           "brand": "ASRock",
           "price": 5450.58,
           "url": "https://www.amazon.com.br/dp/B0F8B59WP7",
-          "seenAt": "2026-12-11T04:20:07.594Z",
+          "seenAt": "2026-12-11T04:31:31.206Z",
           "coupon": {
             "text": "Cupom de R$ 20,00 off disponível",
             "off": 20,
@@ -287,7 +287,7 @@
           "brand": "Sapphire",
           "price": 6009.7,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-11T04:20:07.594Z"
+          "seenAt": "2026-12-11T04:31:31.206Z"
         },
         {
           "store": "amazon",
@@ -296,7 +296,7 @@
           "brand": "ASRock",
           "price": 6141.75,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-11T04:20:07.594Z"
+          "seenAt": "2026-12-11T04:31:31.206Z"
         }
       ],
       "low30": {
@@ -316,7 +316,7 @@
         "brand": "AMD",
         "price": 2473.61,
         "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-        "seenAt": "2026-12-11T04:20:07.594Z"
+        "seenAt": "2026-12-11T04:31:31.206Z"
       },
       "byBrand": [
         {
@@ -326,7 +326,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-11T04:20:07.594Z"
+          "seenAt": "2026-12-11T04:31:31.206Z"
         }
       ],
       "offers": [
@@ -337,7 +337,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-11T04:20:07.594Z"
+          "seenAt": "2026-12-11T04:31:31.206Z"
         }
       ],
       "low30": {
