@@ -38,7 +38,7 @@ export async function search(query) {
   const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) throw new Error('página sem dados (possível bloqueio)');
   const items = (JSON.parse(m[1])?.props?.pageProps?.data?.catalogServer?.data ?? [])
-    .filter((p) => p.available && (p.flags?.isMarketplace || p.quantity > 0));
+    .filter((p) => p.available && !p.flags?.isOpenbox && (p.flags?.isMarketplace || p.quantity > 0));
 
   const stamps = new Map(); // id do selo → descrição
   for (const p of items) {

@@ -32,6 +32,8 @@ produtos:
       - Usado
       - Seminovo
       - Recondicionado
+      - Open Box
+      - Vitrine
 
     # Anúncios fora desta faixa são ignorados (protege contra acessórios e PCs).
     preco_minimo: 1500
