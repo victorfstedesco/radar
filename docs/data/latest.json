@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T01:10:27.677Z",
+  "updatedAt": "2026-12-12T01:36:07.607Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
@@ -20,10 +20,10 @@
     "pichau": {
       "name": "Pichau",
       "ok": true,
-      "found": 13,
+      "found": 12,
       "kept": 11,
       "onde": "mac",
-      "updatedAt": "2026-12-12T01:10:27.677Z"
+      "updatedAt": "2026-12-12T01:36:07.607Z"
     },
     "terabyte": {
       "name": "Terabyte",
@@ -31,7 +31,7 @@
       "found": 129,
       "kept": 2,
       "onde": "mac",
-      "updatedAt": "2026-12-12T01:10:27.677Z"
+      "updatedAt": "2026-12-12T01:36:07.607Z"
     }
   },
   "products": [
@@ -40,24 +40,23 @@
       "name": "RX 9060 XT 16GB",
       "category": "Placas de vídeo",
       "best": {
-        "store": "pichau",
-        "storeName": "Pichau",
-        "title": "Placa de Video PowerColor Radeon RX 9060 XT Reaper, 16GB, GDDR6, 128-bit, RX9060XT-16G-A-NAC",
-        "brand": "PowerColor",
-        "price": 3899.99,
-        "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-16gb-gddr6-128-bit-rx9060xt-16g-a-nac",
-        "seenAt": "2026-12-12T01:10:27.677Z"
+        "store": "kabum",
+        "storeName": "Kabum",
+        "title": "Placa de Vídeo ASRock RX 9060 XT CL 16GO AMD Radeon, 16GB, GDDR6, 128bits, OpenGL 4.6, RDNA 4 - RX9060XT CL 16GO",
+        "brand": "ASRock",
+        "price": 4229.99,
+        "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
+        "seenAt": "2026-12-12T01:10:07.113Z",
+        "coupon": {
+          "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
+          "code": "ZAFADINHO10",
+          "pct": 10,
+          "price": 4229.99,
+          "applied": true,
+          "before": 4699.99
+        }
       },
       "byBrand": [
-        {
-          "store": "pichau",
-          "storeName": "Pichau",
-          "title": "Placa de Video PowerColor Radeon RX 9060 XT Reaper, 16GB, GDDR6, 128-bit, RX9060XT-16G-A-NAC",
-          "brand": "PowerColor",
-          "price": 3899.99,
-          "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-16gb-gddr6-128-bit-rx9060xt-16g-a-nac",
-          "seenAt": "2026-12-12T01:10:27.677Z"
-        },
         {
           "store": "kabum",
           "storeName": "Kabum",
@@ -82,7 +81,16 @@
           "brand": "ASUS",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-16gb-gddr6-128-bit-dual-rx9060xt-16g",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
+        },
+        {
+          "store": "pichau",
+          "storeName": "Pichau",
+          "title": "Placa de Video PowerColor Radeon RX 9060 XT Reaper White, 16GB, GDDR6, 128-bit, RX9060XT-16G-A-WHITE",
+          "brand": "PowerColor",
+          "price": 4459.99,
+          "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-white-16gb-gddr6-128-bit-rx9060xt-16g-a-white",
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -91,7 +99,7 @@
           "brand": "XFX",
           "price": 4489.99,
           "url": "https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-swift-gaming-edition-oc-16gb-gddr6-128-bit-rx-96tsw16bq",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -100,7 +108,7 @@
           "brand": "Sapphire",
           "price": 4599.99,
           "url": "https://www.pichau.com.br/placa-de-video-sapphire-radeon-rx-9060-xt-pulse-16gb-gddr6-128-bit-11350-03-20g",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -109,19 +117,10 @@
           "brand": "Gigabyte",
           "price": 4899.99,
           "url": "https://www.pichau.com.br/placa-de-video-gigabyte-radeon-rx-9060-xt-gaming-16gb-gddr6-128-bit-gv-r9060xtgaming-16gd",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         }
       ],
       "offers": [
-        {
-          "store": "pichau",
-          "storeName": "Pichau",
-          "title": "Placa de Video PowerColor Radeon RX 9060 XT Reaper, 16GB, GDDR6, 128-bit, RX9060XT-16G-A-NAC",
-          "brand": "PowerColor",
-          "price": 3899.99,
-          "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-16gb-gddr6-128-bit-rx9060xt-16g-a-nac",
-          "seenAt": "2026-12-12T01:10:27.677Z"
-        },
         {
           "store": "kabum",
           "storeName": "Kabum",
@@ -146,7 +145,7 @@
           "brand": "ASRock",
           "price": 4299.99,
           "url": "https://www.terabyteshop.com.br/produto/37267/placa-de-video-asrock-amd-radeon-rx-9060-xt-challenger-oc-16gb-gddr6-fsr-ray-tracing-90-ga5qzz-00uanf-open-box",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -155,7 +154,7 @@
           "brand": "ASUS",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-16gb-gddr6-128-bit-dual-rx9060xt-16g",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -164,7 +163,7 @@
           "brand": "ASRock",
           "price": 4399.99,
           "url": "https://www.pichau.com.br/placa-de-video-asrock-radeon-rx-9060-xt-challenger-oc-16gb-gddr6-128-bit-90-ga5qzz-00uanz",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -173,7 +172,7 @@
           "brand": "PowerColor",
           "price": 4459.99,
           "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-white-16gb-gddr6-128-bit-rx9060xt-16g-a-white",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -182,7 +181,7 @@
           "brand": "XFX",
           "price": 4489.99,
           "url": "https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-swift-gaming-edition-oc-16gb-gddr6-128-bit-rx-96tsw16bq",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -191,7 +190,7 @@
           "brand": "XFX",
           "price": 4559.99,
           "url": "https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-triple-fan-oc-white-16gb-gddr6-128-bit-rx-96ts316w7",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -200,16 +199,7 @@
           "brand": "Sapphire",
           "price": 4599.99,
           "url": "https://www.pichau.com.br/placa-de-video-sapphire-radeon-rx-9060-xt-pulse-16gb-gddr6-128-bit-11350-03-20g",
-          "seenAt": "2026-12-12T01:10:27.677Z"
-        },
-        {
-          "store": "pichau",
-          "storeName": "Pichau",
-          "title": "Placa de Video Asus Radeon RX 9060 XT Dual White, 16GB, GDDR6, 128-bit, DUAL-RX9060XT-16G-WHITE",
-          "brand": "ASUS",
-          "price": 4599.99,
-          "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-white-16gb-gddr6-128-bit-dual-rx9060xt-16g-white",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -218,7 +208,16 @@
           "brand": "ASUS",
           "price": 4599.99,
           "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-prime-oc-edition-16gb-gddr6-128-bit-prime-rx9060xt-o16g",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
+        },
+        {
+          "store": "pichau",
+          "storeName": "Pichau",
+          "title": "Placa de Video Asus Radeon RX 9060 XT Dual White, 16GB, GDDR6, 128-bit, DUAL-RX9060XT-16G-WHITE",
+          "brand": "ASUS",
+          "price": 4599.99,
+          "url": "https://www.pichau.com.br/placa-de-video-asus-radeon-rx-9060-xt-dual-white-16gb-gddr6-128-bit-dual-rx9060xt-16g-white",
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -227,7 +226,7 @@
           "brand": "XFX",
           "price": 4599.99,
           "url": "https://www.pichau.com.br/placa-de-video-xfx-radeon-rx-9060-xt-swift-triple-fan-oc-16gb-gddr6-128-bit-rx-96ts316b7",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "pichau",
@@ -236,7 +235,7 @@
           "brand": "Gigabyte",
           "price": 4899.99,
           "url": "https://www.pichau.com.br/placa-de-video-gigabyte-radeon-rx-9060-xt-gaming-16gb-gddr6-128-bit-gv-r9060xtgaming-16gd",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "terabyte",
@@ -245,7 +244,16 @@
           "brand": "ASUS",
           "price": 4999.99,
           "url": "https://www.terabyteshop.com.br/produto/36459/placa-de-video-asus-amd-radeon-rx-9060-xt-prime-oc-16gb-gddr6-fsr-ray-tracing-90yv0lf1-m0na00",
-          "seenAt": "2026-12-12T01:10:27.677Z"
+          "seenAt": "2026-12-12T01:36:07.607Z"
+        },
+        {
+          "store": "pichau",
+          "storeName": "Pichau",
+          "title": "Placa de Video PowerColor Radeon RX 9060 XT Reaper, 16GB, GDDR6, 128-bit, RX9060XT-16G-A-NAC",
+          "brand": "PowerColor",
+          "price": 5399.99,
+          "url": "https://www.pichau.com.br/placa-de-video-powercolor-radeon-rx-9060-xt-reaper-16gb-gddr6-128-bit-rx9060xt-16g-a-nac",
+          "seenAt": "2026-12-12T01:36:07.607Z"
         },
         {
           "store": "amazon",
