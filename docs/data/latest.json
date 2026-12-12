@@ -1,21 +1,22 @@
 {
-  "updatedAt": "2026-12-12T03:12:13.895Z",
+  "updatedAt": "2026-12-12T03:12:32.353Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
-      "ok": true,
-      "found": 33,
-      "kept": 1,
+      "ok": false,
+      "found": 0,
+      "kept": 0,
       "onde": "nuvem",
-      "updatedAt": "2026-12-12T03:09:36.572Z"
+      "updatedAt": "2026-12-12T03:12:32.353Z",
+      "error": "HTTP 403"
     },
     "amazon": {
       "name": "Amazon",
       "ok": true,
-      "found": 84,
+      "found": 91,
       "kept": 5,
       "onde": "nuvem",
-      "updatedAt": "2026-12-12T03:09:36.572Z"
+      "updatedAt": "2026-12-12T03:12:32.353Z"
     },
     "pichau": {
       "name": "Pichau",
@@ -54,7 +55,8 @@
           "price": 4229.99,
           "applied": true,
           "before": 4699.99
-        }
+        },
+        "stale": true
       },
       "byBrand": [
         {
@@ -72,7 +74,8 @@
             "price": 4229.99,
             "applied": true,
             "before": 4699.99
-          }
+          },
+          "stale": true
         },
         {
           "store": "pichau",
@@ -136,7 +139,8 @@
             "price": 4229.99,
             "applied": true,
             "before": 4699.99
-          }
+          },
+          "stale": true
         },
         {
           "store": "terabyte",
@@ -262,7 +266,7 @@
           "brand": "ASRock",
           "price": 5509.4,
           "url": "https://www.amazon.com.br/dp/B0F8B59WP7",
-          "seenAt": "2026-12-12T03:09:36.572Z",
+          "seenAt": "2026-12-12T03:12:32.353Z",
           "coupon": {
             "text": "Cupom de R$ 20,00 off disponível",
             "off": 20,
@@ -278,7 +282,7 @@
           "brand": "ASUS",
           "price": 5727.55,
           "url": "https://www.amazon.com.br/dp/B0FLHBFFX4",
-          "seenAt": "2026-12-12T03:09:36.572Z"
+          "seenAt": "2026-12-12T03:12:32.353Z"
         },
         {
           "store": "amazon",
@@ -287,7 +291,7 @@
           "brand": "ASRock",
           "price": 6013.49,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-12T03:09:36.572Z"
+          "seenAt": "2026-12-12T03:12:32.353Z"
         },
         {
           "store": "amazon",
@@ -296,7 +300,7 @@
           "brand": "Sapphire",
           "price": 6110.4,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-12T03:09:36.572Z"
+          "seenAt": "2026-12-12T03:12:32.353Z"
         }
       ],
       "low30": {
@@ -316,7 +320,7 @@
         "brand": "AMD",
         "price": 2473.61,
         "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-        "seenAt": "2026-12-12T03:09:36.572Z"
+        "seenAt": "2026-12-12T03:12:32.353Z"
       },
       "byBrand": [
         {
@@ -326,7 +330,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-12T03:09:36.572Z"
+          "seenAt": "2026-12-12T03:12:32.353Z"
         }
       ],
       "offers": [
@@ -337,7 +341,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-12T03:09:36.572Z"
+          "seenAt": "2026-12-12T03:12:32.353Z"
         }
       ],
       "low30": {
