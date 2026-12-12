@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T22:59:38.078Z",
+  "updatedAt": "2026-12-12T01:10:07.113Z",
   "stores": {
     "kabum": {
       "name": "Kabum",
@@ -7,15 +7,15 @@
       "found": 33,
       "kept": 1,
       "onde": "nuvem",
-      "updatedAt": "2026-12-11T22:59:18.634Z"
+      "updatedAt": "2026-12-12T01:10:07.113Z"
     },
     "amazon": {
       "name": "Amazon",
       "ok": true,
-      "found": 83,
-      "kept": 4,
+      "found": 95,
+      "kept": 5,
       "onde": "nuvem",
-      "updatedAt": "2026-12-11T22:59:18.634Z"
+      "updatedAt": "2026-12-12T01:10:07.113Z"
     },
     "pichau": {
       "name": "Pichau",
@@ -46,7 +46,7 @@
         "brand": "ASRock",
         "price": 4229.99,
         "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-        "seenAt": "2026-12-11T22:59:18.634Z",
+        "seenAt": "2026-12-12T01:10:07.113Z",
         "coupon": {
           "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
           "code": "ZAFADINHO10",
@@ -64,7 +64,7 @@
           "brand": "ASRock",
           "price": 4229.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-11T22:59:18.634Z",
+          "seenAt": "2026-12-12T01:10:07.113Z",
           "coupon": {
             "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
             "code": "ZAFADINHO10",
@@ -128,7 +128,7 @@
           "brand": "ASRock",
           "price": 4229.99,
           "url": "https://www.kabum.com.br/produto/779095/placa-de-video-asrock-rx-9060-xt-cl-16go-amd-radeon-16gb-gddr6-128bits-opengl-4-6-rdna-4-rx9060xt-cl-16go",
-          "seenAt": "2026-12-11T22:59:18.634Z",
+          "seenAt": "2026-12-12T01:10:07.113Z",
           "coupon": {
             "text": "Use o cupom ZAFADINHO10 e ganhe 10% OFF neste item, corre que os cupons são limi",
             "code": "ZAFADINHO10",
@@ -262,7 +262,7 @@
           "brand": "ASRock",
           "price": 5509.4,
           "url": "https://www.amazon.com.br/dp/B0F8B59WP7",
-          "seenAt": "2026-12-11T22:59:18.634Z",
+          "seenAt": "2026-12-12T01:10:07.113Z",
           "coupon": {
             "text": "Cupom de R$ 20,00 off disponível",
             "off": 20,
@@ -274,11 +274,20 @@
         {
           "store": "amazon",
           "storeName": "Amazon",
+          "title": "ASUS Placa gráfica Dual Radeon RX 9060 XT 16GB GDDR6 (PCIe 5.0, HDMI 2.1b, DisplayPort 2.1a, design de 2.5 compartimentos, design de ventilador de tecnologia axial, tecnologia 0dB e mais)",
+          "brand": "ASUS",
+          "price": 5727.55,
+          "url": "https://www.amazon.com.br/dp/B0FLHBFFX4",
+          "seenAt": "2026-12-12T01:10:07.113Z"
+        },
+        {
+          "store": "amazon",
+          "storeName": "Amazon",
           "title": "ASROCK GPU AMD Radeon Rx 9060 Xt Steel Legend Oc, 16GB, GDDR6, 128-BIT, 90-GA5JZZ-00UANF",
           "brand": "ASRock",
           "price": 6013.49,
           "url": "https://www.amazon.com.br/dp/B0FBX5W78J",
-          "seenAt": "2026-12-11T22:59:18.634Z"
+          "seenAt": "2026-12-12T01:10:07.113Z"
         },
         {
           "store": "amazon",
@@ -287,7 +296,7 @@
           "brand": "Sapphire",
           "price": 6110.4,
           "url": "https://www.amazon.com.br/dp/B0F9LN5VZ6",
-          "seenAt": "2026-12-11T22:59:18.634Z"
+          "seenAt": "2026-12-12T01:10:07.113Z"
         }
       ],
       "low30": {
@@ -307,7 +316,7 @@
         "brand": "AMD",
         "price": 2473.61,
         "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-        "seenAt": "2026-12-11T22:59:18.634Z"
+        "seenAt": "2026-12-12T01:10:07.113Z"
       },
       "byBrand": [
         {
@@ -317,7 +326,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-11T22:59:18.634Z"
+          "seenAt": "2026-12-12T01:10:07.113Z"
         }
       ],
       "offers": [
@@ -328,7 +337,7 @@
           "brand": "AMD",
           "price": 2473.61,
           "url": "https://www.amazon.com.br/dp/B0HPQDWN8D",
-          "seenAt": "2026-12-11T22:59:18.634Z"
+          "seenAt": "2026-12-12T01:10:07.113Z"
         }
       ],
       "low30": {
